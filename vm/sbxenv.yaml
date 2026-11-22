@@ -1,0 +1,18 @@
+# 実験用の VM（Docker Sandboxes の microVM）の設定。1 回の実行ごとに、この内容で VM を新しく作る。
+#
+# 作る：      sbx env create --force --name <名前> vm
+# GitHub を止める（その VM だけに効く）：
+#             sbx policy deny network --sandbox <名前> "github.com,**.github.com,**.githubusercontent.com"
+# 消す：      sbx rm <名前>
+#
+# 重ねる Kit は Docker 公式の Claude Code の workload だけにする。手元のフォルダはマウントしない。
+# ファイルの出し入れは sbx cp で行う。
+#
+# workload は、すべての実行で同じ中身になるようにダイジェストで固定する。
+# このダイジェストの中身：Claude Code 2.1.314、Node.js 24.22.2（2026-11-22 に確認）
+schemaVersion: "1"
+name: cov-lab
+agent: sbx-kit-claude
+
+kits:
+  - docker.io/docker/sbx-kit-claude@sha256:5698d4430c206770c1243c7ac08a504133b0c31b2ae6ef002efb46653b156b76
