@@ -5,8 +5,9 @@
 #             sbx policy deny network --sandbox <名前> "github.com,**.github.com,**.githubusercontent.com"
 # 消す：      sbx rm <名前>
 #
-# 重ねる Kit は Docker 公式の Claude Code の workload だけにする。手元のフォルダはマウントしない。
+# 重ねる Kit は Docker 公式の Claude Code の workload だけにする。手元の作業フォルダはマウントしない。
 # ファイルの出し入れは sbx cp で行う。
+# Docker Sandboxes が管理するスキル用のフォルダだけは、読み取り専用で VM につながる（2026-11-23 に確認。中身は空）。
 #
 # workload は、すべての実行で同じ中身になるようにダイジェストで固定する。
 # このダイジェストの中身：Claude Code 2.1.314、Node.js 24.22.2（2026-11-22 に確認）
