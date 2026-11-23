@@ -20,15 +20,15 @@ VM `cov-lab-<実行 ID>` を作って中で `claude -p` を動かし、`runs/<�
 harness/measure.sh c1-01
 ```
 
-VM `cov-lab-m-<実行 ID>` の中で入れる・ビルド・テスト・カバレッジ・リンターのルール・ミューテーションテストを流し、Mac の側で答え合わせ用テストを流して、`runs/<実行 ID>/metrics.json` を作る。答え合わせ用テストを Mac で流すのは、VM の中で Chromium が起動しないため（必要な共有ライブラリがなく、apt のリポジトリに届かない）。
+VM `cov-lab-m-<実行 ID>` の中で依存のインストール、ビルド、テスト、カバレッジ、リンターのルール、ミューテーションテストを流し、Mac の側で答え合わせ用テストを流して、`runs/<実行 ID>/metrics.json` を作る。答え合わせ用テストを Mac で流すのは、VM の中で Chromium が起動しないため（必要な共有ライブラリがなく、apt のリポジトリに届かない）。
 
-## 一覧
+## 結果の一覧
 
 ```sh
 node harness/report.mjs           # report/summary.md を作る
 ```
 
-## 確認用
+## スクリプトの動作確認
 
 ```sh
 harness/make-reference-run.sh ref-01   # scaffold/ に reference/ を重ねたものを 1 回分の成果物として置く
