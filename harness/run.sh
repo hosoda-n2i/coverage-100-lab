@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# Runs one build in a fresh VM and collects the result into runs/<run-id>/.
+#
+#   harness/run.sh <condition 1|2|3> <run-id> [<base-run-id>]   (condition 3 needs the condition 2 run id)
+#
+# Environment overrides (for checking the script):
+#   MODEL (claude-opus-5-5)  EFFORT (high)  PROMPT_FILE (by condition)  TIME_LIMIT_SEC (14400 = 4 h)
+#   POLL_SEC (30)
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+
+condition=${1:-}
+run_id=${2:-}
+base_id=${3:-}
+[[ "$condition" =~ ^[123]$ ]] && [ -n "$run_id" ] || die "usage: run.sh <1|2|3> <run-id> [<base-run-id>]"
+check_run_id "$run_id"
+[ "$condition" != 3 ] || [ -n "$base_id" ] || die "condition 3 needs the run id of a condition 2 run"
+
+MODEL=${MODEL:-claude-opus-5-5}
+EFFORT=${EFFORT:-high}
+TIME_LIMIT_SEC=${TIME_LIMIT_SEC:-14400}
+POLL_SEC=${POLL_SEC:-30}
+
+out="$RUNS_DIR/$run_id"
+[ -e "$out" ] && die "$out already exists"
+vm="cov-lab-$run_id"
+guard_vm_name "$vm"
+
+work="$(mktemp -d)"
+cleanup() {
+  vm_rm "$vm"
+  rm -rf "$work"
+}
+trap cleanup EXIT
+keep_mac_awake
+
+# ---- 1. Input -------------------------------------------------------------------------------
+mkdir -p "$work/app" "$work/out"
+case "$condition" in
+  1 | 2)
+    rsync -a --exclude node_modules --exclude dist --exclude coverage "$ROOT/scaffold/" "$work/app/"
+    mkdir -p "$work/app/docs"
+    cp "$ROOT/spec/task-board.md" "$work/app/docs/spec.md"
+    if [ "$condition" = 2 ]; then cp "$ROOT/conditions/2/vitest.config.ts" "$work/app/vitest.config.ts"; fi
+    ;;
+  3)
+    check_run_id "$base_id"
+    base_app="$RUNS_DIR/$base_id/app"
+    [ -d "$base_app" ] || die "$base_app not found"
+    base_cond="$(jq -r .condition "$RUNS_DIR/$base_id/run.json")"
+    [ "$base_cond" = 2 ] || die "base run $base_id is condition $base_cond, not 2"
+    rsync -a "$base_app/" "$work/app/"
+    cp "$ROOT/conditions/3/eslint.tests.config.js" "$work/app/"
+    rsync -a "$ROOT/conditions/3/eslint-rules/" "$work/app/eslint-rules/"
+    ;;
+esac
+
+if [ -n "${PROMPT_FILE:-}" ]; then
+  cp "$PROMPT_FILE" "$work/out/prompt.md"
+  # Record a repo-relative path, or only the file name for files outside the repo.
+  prompt_abs="$(cd "$(dirname "$PROMPT_FILE")" && pwd)/$(basename "$PROMPT_FILE")"
+  case "$prompt_abs" in
+    "$ROOT"/*) prompt_source="${prompt_abs#"$ROOT"/}" ;;
+    *) prompt_source="(outside the repo) $(basename "$PROMPT_FILE")" ;;
+  esac
+else
+  case "$condition" in
+    1) cat "$ROOT/prompts/build.md" > "$work/out/prompt.md"; prompt_source="prompts/build.md" ;;
+    2) cat "$ROOT/prompts/build.md" "$ROOT/prompts/build-coverage.md" > "$work/out/prompt.md"
+       prompt_source="prompts/build.md + prompts/build-coverage.md" ;;
+    3) cat "$ROOT/prompts/remediate.md" > "$work/out/prompt.md"; prompt_source="prompts/remediate.md" ;;
+  esac
+fi
+cp "$ROOT/harness/vm/run-claude.sh" "$work/out/run-claude.sh"
+{
+  printf 'MODEL=%q\n' "$MODEL"
+  printf 'EFFORT=%q\n' "$EFFORT"
+  printf 'TIME_LIMIT_SEC=%q\n' "$TIME_LIMIT_SEC"
+} > "$work/out/env.sh"
+
+# ---- 2. VM ----------------------------------------------------------------------------------
+vm_create "$vm"
+vm_block_github "$vm"
+
+# ---- 3. Put the input in, install, first commit ---------------------------------------------
+vm_put "$work/app" "$vm" "$VM_HOME/workspace/app"
+vm_put "$work/out" "$vm" "$VM_HOME/out"
+log "npm ci"
+vm_sh "$vm" "cd $VM_HOME/workspace/app && npm ci > $VM_HOME/out/npm-ci.log 2>&1" || die "npm ci failed (see VM log)"
+if [ "$condition" = 3 ]; then
+  plugin_ver="$(jq -r '."@vitest/eslint-plugin"' "$ROOT/conditions/3/devDependencies.json")"
+  vm_sh "$vm" "cd $VM_HOME/workspace/app && npm install -D -E @vitest/eslint-plugin@$plugin_ver >> $VM_HOME/out/npm-ci.log 2>&1 \
+    && npm pkg set 'scripts.lint:tests=eslint -c eslint.tests.config.js tests'" || die "installing the test linter failed"
+fi
+vm_sh "$vm" "cd $VM_HOME/workspace/app && git init -q && git config user.name 'Experiment Runner' \
+  && git config user.email 'runner@example.invalid' && git add -A && git commit -q -m 'Initial input'" \
+  || die "git init failed"
+
+# ---- 4. Run Claude --------------------------------------------------------------------------
+log "running claude ($MODEL, effort $EFFORT, limit ${TIME_LIMIT_SEC}s) in $vm"
+vm_run_detached "$vm" "$VM_HOME/out/run-claude.sh" "$VM_HOME/out/exit_code" "$POLL_SEC"
+log "claude finished (exit $(vm_sh "$vm" "cat $VM_HOME/out/exit_code"))"
+
+# ---- 5. Collect -----------------------------------------------------------------------------
+vm_sh "$vm" "cd $VM_HOME/workspace/app \
+  && git log --stat > $VM_HOME/out/git-log.txt 2>&1; git status --porcelain=v1 > $VM_HOME/out/git-status.txt 2>&1; \
+  tar -czf $VM_HOME/out/app.tgz --exclude=./node_modules --exclude=./dist --exclude=./coverage --exclude=./.git . ; \
+  mkdir -p $VM_HOME/out/sessions && cp -R $VM_HOME/.claude/projects/. $VM_HOME/out/sessions/ 2>/dev/null; rm -rf $VM_HOME/out/sessions/lost+found; true"
+mkdir -p "$out/raw" "$out/app"
+vm_get "$vm" "$VM_HOME/out" "$work/vmout"
+tar -xzf "$work/vmout/app.tgz" -C "$out/app"
+cp "$work/vmout/git-log.txt" "$out/git-log.txt"
+cp "$work/vmout/git-status.txt" "$out/git-status.txt"
+cp "$work/vmout/prompt.md" "$out/prompt.md"
+cp -R "$work/vmout/sessions" "$out/raw/sessions"
+for f in claude.stderr npm-ci.log; do cp "$work/vmout/$f" "$out/raw/$f" 2>/dev/null || true; done
+
+# claude.json: keep it only if it parses; drop fields that could identify the account.
+exit_code="$(cat "$work/vmout/exit_code")"
+if jq -e . "$work/vmout/claude.json" > /dev/null 2>&1; then
+  removed="$(node "$ROOT/harness/lib/sanitize-claude-json.mjs" "$work/vmout/claude.json" "$out/claude.json")"
+else
+  cp "$work/vmout/claude.json" "$out/raw/claude.json.unparsed" 2>/dev/null || true
+  removed="[]"
+fi
+
+timed_out=false
+[ "$exit_code" = 124 ] || [ "$exit_code" = 137 ] && timed_out=true
+jq -n \
+  --arg run_id "$run_id" --argjson condition "$condition" --arg base_run_id "$base_id" \
+  --arg model "$MODEL" --arg effort "$EFFORT" --arg prompt "$prompt_source" \
+  --argjson time_limit_sec "$TIME_LIMIT_SEC" --arg vm "$vm" \
+  --arg started_at "$(cat "$work/vmout/started_at")" --arg finished_at "$(cat "$work/vmout/finished_at")" \
+  --argjson wall_sec "$(( $(cat "$work/vmout/finished_epoch") - $(cat "$work/vmout/started_epoch") ))" \
+  --argjson exit_code "$exit_code" --argjson timed_out "$timed_out" --argjson removed_fields "$removed" \
+  '{run_id: $run_id, condition: $condition, base_run_id: (if $base_run_id == "" then null else $base_run_id end),
+    model: $model, effort: $effort, prompt: $prompt, time_limit_sec: $time_limit_sec, vm: $vm,
+    started_at: $started_at, finished_at: $finished_at, wall_sec: $wall_sec,
+    claude_exit_code: $exit_code, timed_out: $timed_out, removed_fields_from_claude_json: $removed_fields}' \
+  > "$out/run.json"
+log "done: $out"

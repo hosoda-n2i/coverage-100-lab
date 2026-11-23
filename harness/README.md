@@ -1,0 +1,36 @@
+# harness
+
+実行と計測のスクリプト。どれもリポジトリのルートで動かす。
+
+## 実行
+
+```sh
+harness/run.sh 1 c1-01            # 条件 1
+harness/run.sh 2 c2-01            # 条件 2
+harness/run.sh 3 c3-01 c2-01      # 条件 3（もとにする条件 2 の実行 ID を渡す）
+```
+
+VM `cov-lab-<実行 ID>` を作って中で `claude -p` を動かし、`runs/<実行 ID>/` に `app/`、`claude.json`、`run.json`、`prompt.md`、`git-log.txt`、`raw/` を置く。終わったら VM を消す。
+
+環境変数で差し替えられるもの：`MODEL`（既定 `claude-opus-5-5`）、`EFFORT`（`high`）、`PROMPT_FILE`（条件ごとの指示文）、`TIME_LIMIT_SEC`（`14400`）。
+
+## 計測
+
+```sh
+harness/measure.sh c1-01
+```
+
+VM `cov-lab-m-<実行 ID>` の中で入れる・ビルド・テスト・カバレッジ・リンターのルール・ミューテーションテストを流し、Mac の側で答え合わせ用テストを流して、`runs/<実行 ID>/metrics.json` を作る。答え合わせ用テストを Mac で流すのは、VM の中で Chromium が起動しないため（必要な共有ライブラリがなく、apt のリポジトリに届かない）。
+
+## 一覧
+
+```sh
+node harness/report.mjs           # report/summary.md を作る
+```
+
+## 確認用
+
+```sh
+harness/make-reference-run.sh ref-01   # scaffold/ に reference/ を重ねたものを 1 回分の成果物として置く
+harness/measure.sh ref-01
+```
