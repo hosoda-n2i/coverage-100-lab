@@ -34,3 +34,11 @@ node harness/report.mjs           # report/summary.md を作る
 harness/make-reference-run.sh ref-01   # scaffold/ に reference/ を重ねたものを 1 回分の成果物として置く
 harness/measure.sh ref-01
 ```
+
+## 公開の前の検査
+
+```sh
+harness/check-publishable.sh c1-01   # runs/c1-01/ をコミットする前に流す
+```
+
+`raw/` を除く全ファイルから、メールアドレス・`/Users/` などのパス・アカウントの ID・`.private-words`（リポジトリのルート、1 行に 1 語）の語を探し、見つかったら終了コード 1 で止まる。
