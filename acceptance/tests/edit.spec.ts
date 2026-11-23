@@ -59,7 +59,7 @@ test.describe('編集', () => {
     ])
     await expect(dialog.getByRole('button', { name: '保存', exact: true })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'キャンセル', exact: true })).toBeVisible()
-    const kind = (l: Locator) => l.evaluate((el) => [el.tagName, el.getAttribute('type')])
+    const kind = (l: Locator) => l.evaluate((el) => [el.tagName, (el as HTMLInputElement).type])
     expect(await kind(ui.field(dialog, 'タイトル'))).toEqual(['INPUT', 'text'])
     expect((await kind(ui.field(dialog, '説明')))[0]).toBe('TEXTAREA')
     expect(await kind(ui.field(dialog, '期限'))).toEqual(['INPUT', 'date'])

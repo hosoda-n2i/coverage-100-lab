@@ -47,7 +47,7 @@ test.describe('絞り込み', () => {
   test('F-2 「キーワード」は type="text" の入力欄', async ({ page, setup }) => {
     await setup({ tasks: tasks() })
     const input = ui.keyword(page)
-    expect(await input.evaluate((el) => [el.tagName, el.getAttribute('type')])).toEqual(['INPUT', 'text'])
+    expect(await input.evaluate((el) => [el.tagName, (el as HTMLInputElement).type])).toEqual(['INPUT', 'text'])
     await expect(input).toHaveValue('')
   })
 

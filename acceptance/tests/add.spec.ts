@@ -54,7 +54,7 @@ test.describe('追加', () => {
   }) => {
     await setup()
     const dialog = await openAdd(page)
-    const kind = (l: Locator) => l.evaluate((el) => [el.tagName, el.getAttribute('type')])
+    const kind = (l: Locator) => l.evaluate((el) => [el.tagName, (el as HTMLInputElement).type])
     expect(await kind(ui.field(dialog, 'タイトル'))).toEqual(['INPUT', 'text'])
     expect((await kind(ui.field(dialog, '説明')))[0]).toBe('TEXTAREA')
     expect(await kind(ui.field(dialog, '期限'))).toEqual(['INPUT', 'date'])

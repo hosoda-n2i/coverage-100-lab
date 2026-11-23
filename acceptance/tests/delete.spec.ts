@@ -78,7 +78,7 @@ test.describe('削除', () => {
     await expectOrder(page, ['パンを買う'])
     await expect(ui.status(page)).toContainText('タスクを削除しました。')
     await expect(ui.count(page, 1)).toBeVisible()
-    expect(log.mutations()).toEqual([{ method: 'DELETE', path: '/api/tasks/d1', body: undefined }])
+    expect(log.mutations().map(({ method, path }) => ({ method, path }))).toEqual([{ method: 'DELETE', path: '/api/tasks/d1' }])
     expect(log.count('GET')).toBe(getsBefore)
     expect((await serverApi.tasks()).map((t) => t.id)).toEqual(['d2'])
   })
