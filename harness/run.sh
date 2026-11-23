@@ -81,6 +81,12 @@ cp "$ROOT/harness/vm/run-claude.sh" "$work/out/run-claude.sh"
 # ---- 2. VM ----------------------------------------------------------------------------------
 vm_create "$vm"
 vm_block_github "$vm"
+skills_entries="$(vm_skills_entries "$vm")"
+if ! skills_dir_is_empty "$skills_entries"; then
+  vm_rm "$vm"
+  die "/home/agent/.claude/skills in $vm is not empty (entries: '$skills_entries'); VM removed"
+fi
+log "skills directory in $vm is empty"
 
 # ---- 3. Put the input in, install, first commit ---------------------------------------------
 vm_put "$work/app" "$vm" "$VM_HOME/workspace/app"
@@ -133,9 +139,11 @@ jq -n \
   --arg started_at "$(cat "$work/vmout/started_at")" --arg finished_at "$(cat "$work/vmout/finished_at")" \
   --argjson wall_sec "$(( $(cat "$work/vmout/finished_epoch") - $(cat "$work/vmout/started_epoch") ))" \
   --argjson exit_code "$exit_code" --argjson timed_out "$timed_out" --argjson removed_fields "$removed" \
+  --argjson skills_dir_entries "$skills_entries" \
   '{run_id: $run_id, condition: $condition, base_run_id: (if $base_run_id == "" then null else $base_run_id end),
     model: $model, effort: $effort, prompt: $prompt, time_limit_sec: $time_limit_sec, vm: $vm,
     started_at: $started_at, finished_at: $finished_at, wall_sec: $wall_sec,
-    claude_exit_code: $exit_code, timed_out: $timed_out, removed_fields_from_claude_json: $removed_fields}' \
+    claude_exit_code: $exit_code, timed_out: $timed_out, skills_dir_entries: $skills_dir_entries,
+    removed_fields_from_claude_json: $removed_fields}' \
   > "$out/run.json"
 log "done: $out"

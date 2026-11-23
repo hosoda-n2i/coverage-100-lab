@@ -101,3 +101,18 @@ vm_run_detached() {
 keep_mac_awake() {
   if command -v caffeinate > /dev/null; then caffeinate -i -w $$ & fi
 }
+
+# Number of entries (including dot files) in the VM's Claude skills directory.
+# The directory is a read-only mount of a folder that Docker Sandboxes manages on the Mac;
+# anything in it would reach the Claude under test. A missing directory counts as 0.
+vm_skills_entries() {
+  local out
+  out="$(vm_sh "$1" 'd=/home/agent/.claude/skills; if [ -d "$d" ]; then ls -A "$d" | wc -l; else echo 0; fi' 2>/dev/null || true)"
+  # sbx may print a "sandbox started" line before the output: keep the last line only.
+  printf '%s\n' "$out" | tail -n 1 | tr -d ' '
+}
+
+# Succeeds only when the count is exactly 0.
+skills_dir_is_empty() {
+  [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -eq 0 ]
+}
