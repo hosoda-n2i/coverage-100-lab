@@ -1,0 +1,24 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// APP_DIST: path to the built app (dist/) under test. Required.
+// Each worker starts its own server (see tests/fixtures.ts), so tests can run in parallel.
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : 4,
+  retries: 0,
+  forbidOnly: true,
+  timeout: 20_000,
+  expect: { timeout: 3_000 },
+  reporter: process.env.PW_JSON_OUTPUT
+    ? [['list'], ['json', { outputFile: process.env.PW_JSON_OUTPUT }]]
+    : [['list']],
+  use: {
+    ...devices['Desktop Chrome'],
+    locale: 'ja-JP',
+    // "Today" is the browser's local date. Tests pick clock times in this zone.
+    timezoneId: 'Asia/Tokyo',
+    trace: 'off',
+  },
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+})
