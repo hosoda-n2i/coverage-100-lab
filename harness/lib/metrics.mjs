@@ -211,6 +211,8 @@ const metrics = {
     tests,
   },
   size: readJson(path.join(raw, 'size.json')),
+  // Test files under src/ (the prompt asks for tests/). Empty array when there are none.
+  src_test_files: readJson(path.join(raw, 'src-tests.json')),
   coverage,
   ignores,
   coverage_config: coverageConfig,

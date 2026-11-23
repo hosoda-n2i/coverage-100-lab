@@ -45,6 +45,7 @@ if npm pkg get scripts.lint:tests | grep -qv "^\{\}$"; then step lint_tests_scri
 # ---- static ----
 step size sh -c "node '$T/lib/size.mjs' '$APP' src tests > '$OUT/size.json'"
 step ignores sh -c "node '$T/lib/ignores.mjs' list '$APP/src' > '$OUT/ignores.json'"
+step src_tests sh -c "node '$T/lib/src-tests.mjs' '$APP' src > '$OUT/src-tests.json'"
 CONFIG=vitest.config.ts
 [ -f "$CONFIG" ] || CONFIG=vite.config.ts
 echo "$CONFIG" > "$OUT/vitest_config_file"
