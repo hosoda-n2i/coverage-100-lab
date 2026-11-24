@@ -1,9 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // APP_DIST: path to the built app (dist/) under test. Required.
+// PW_TEST_DIR: the tests of the subject version (./tests for v2, ./tests-v1 for v1; see harness/lib/subject.mjs).
 // Each worker starts its own server (see tests/fixtures.ts), so tests can run in parallel.
 export default defineConfig({
-  testDir: './tests',
+  testDir: process.env.PW_TEST_DIR ?? './tests',
   fullyParallel: true,
   workers: process.env.PW_WORKERS ? Number(process.env.PW_WORKERS) : 4,
   retries: 0,

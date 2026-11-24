@@ -17,6 +17,7 @@
   },
   "include": [
     "playwright.config.ts",
-    "tests"
+    "tests",
+    "tests-v1"
   ]
 }
