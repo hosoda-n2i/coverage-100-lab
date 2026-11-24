@@ -1,0 +1,19 @@
+{
+  "run_id": "pilot-c3",
+  "condition": 3,
+  "base_run_id": "pilot-c2",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "prompt": "prompts/remediate.md",
+  "time_limit_sec": 14400,
+  "vm": "cov-lab-pilot-c3",
+  "started_at": "2026-11-24T01:06:01Z",
+  "finished_at": "2026-11-24T01:10:37Z",
+  "wall_sec": 276,
+  "claude_exit_code": 0,
+  "timed_out": false,
+  "skills_dir_entries": 0,
+  "app_symlink_count": 0,
+  "app_symlinks": [],
+  "removed_fields_from_claude_json": []
+}

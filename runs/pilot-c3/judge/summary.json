@@ -1,0 +1,38 @@
+{
+  "judges": [
+    1,
+    2
+  ],
+  "name_mismatch": {
+    "per_judge": {
+      "1": 0,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "mock_only": {
+    "per_judge": {
+      "1": 0,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "agreement": {
+    "tests_in_all": 119,
+    "same_verdict": 119
+  }
+}
