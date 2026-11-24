@@ -7,7 +7,7 @@
 #     dist.tgz of the previous measurement (no VM; the rest of raw/measure/ is kept)
 #
 # Environment: POLL_SEC (30), PW_WORKERS (4), ONLY_ACCEPTANCE,
-#   STRYKER_TIMEOUT_MS (Stryker's timeoutMS for the mutation testing; unset: Stryker's default)
+#   STRYKER_TIMEOUT_MS (Stryker's timeoutMS for the mutation testing; default 900000 = 15 min)
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
@@ -16,10 +16,12 @@ run_id=${1:-}
 check_run_id "$run_id"
 POLL_SEC=${POLL_SEC:-30}
 ONLY_ACCEPTANCE=${ONLY_ACCEPTANCE:-}
-STRYKER_TIMEOUT_MS=${STRYKER_TIMEOUT_MS:-}
-[ -z "$STRYKER_TIMEOUT_MS" ] || [[ "$STRYKER_TIMEOUT_MS" =~ ^[0-9]+$ ]] || die "STRYKER_TIMEOUT_MS must be a number of milliseconds (got: $STRYKER_TIMEOUT_MS)"
+# 15 minutes by default: with Stryker's default (5 s), mutants that make many tests wait for
+# elements time out, and a timed-out mutant does not record which tests detected it.
+STRYKER_TIMEOUT_MS=${STRYKER_TIMEOUT_MS:-900000}
+[[ "$STRYKER_TIMEOUT_MS" =~ ^[0-9]+$ ]] || die "STRYKER_TIMEOUT_MS must be a number of milliseconds (got: $STRYKER_TIMEOUT_MS)"
 # Without leading zeros, so that it is a JSON number in the Stryker config ("007" is not).
-[ -z "$STRYKER_TIMEOUT_MS" ] || STRYKER_TIMEOUT_MS="$(printf '%s' "$STRYKER_TIMEOUT_MS" | sed 's/^0*\([0-9]\)/\1/')"
+STRYKER_TIMEOUT_MS="$(printf '%s' "$STRYKER_TIMEOUT_MS" | sed 's/^0*\([0-9]\)/\1/')"
 run_dir="$RUNS_DIR/$run_id"
 [ -d "$run_dir/app" ] || die "$run_dir/app not found"
 # The app was written in a VM; links in it could point at files on the Mac.
