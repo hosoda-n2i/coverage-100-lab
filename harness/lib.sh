@@ -133,3 +133,17 @@ die_if_symlinks() {
     die "$what contains symbolic links; stopped"
   fi
 }
+
+# Prints the content of a file that came from a VM if it is a non-negative integer, else "null"
+# (with a warning). Such values must never reach bash arithmetic unchecked: $(( )) runs command
+# substitutions in strings like a[$(cmd)].
+vm_int_or_null() {
+  local file=$1 v
+  v="$(cat "$file" 2> /dev/null || true)"
+  if [[ "$v" =~ ^[0-9]+$ ]]; then
+    printf '%s\n' "$v"
+  else
+    log "WARNING: $(basename "$file") from the VM is not a number; recorded as null"
+    echo null
+  fi
+}

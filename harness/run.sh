@@ -115,14 +115,24 @@ vm_sh "$vm" "cd $VM_HOME/workspace/app \
 mkdir -p "$out/raw" "$out/app"
 vm_get "$vm" "$VM_HOME/out" "$work/vmout"
 tar -xzf "$work/vmout/app.tgz" -C "$out/app"
+# Symbolic links in the app could point at files on the Mac. Record them; measure.sh stops on them.
+app_symlinks="$(cd "$out/app" && find . -type l -print0 | jq -Rs 'split("\u0000") | map(select(. != ""))')"
+if [ "$(jq length <<< "$app_symlinks")" != 0 ]; then
+  log "WARNING: symbolic links in $out/app (measure.sh will refuse this run):"
+  jq -r '.[]' <<< "$app_symlinks" >&2
+fi
 cp "$work/vmout/git-log.txt" "$out/git-log.txt"
 cp "$work/vmout/git-status.txt" "$out/git-status.txt"
 cp "$work/vmout/prompt.md" "$out/prompt.md"
 cp -R "$work/vmout/sessions" "$out/raw/sessions"
 for f in claude.stderr npm-ci.log; do cp "$work/vmout/$f" "$out/raw/$f" 2>/dev/null || true; done
 
+# Values written in the VM: use them only as checked integers (null when they are not).
+exit_code="$(vm_int_or_null "$work/vmout/exit_code")"
+started_epoch="$(vm_int_or_null "$work/vmout/started_epoch")"
+finished_epoch="$(vm_int_or_null "$work/vmout/finished_epoch")"
+
 # claude.json: keep it only if it parses; drop fields that could identify the account.
-exit_code="$(cat "$work/vmout/exit_code")"
 if jq -e . "$work/vmout/claude.json" > /dev/null 2>&1; then
   removed="$(node "$ROOT/harness/lib/sanitize-claude-json.mjs" "$work/vmout/claude.json" "$out/claude.json")"
 else
@@ -137,13 +147,15 @@ jq -n \
   --arg model "$MODEL" --arg effort "$EFFORT" --arg prompt "$prompt_source" \
   --argjson time_limit_sec "$TIME_LIMIT_SEC" --arg vm "$vm" \
   --arg started_at "$(cat "$work/vmout/started_at")" --arg finished_at "$(cat "$work/vmout/finished_at")" \
-  --argjson wall_sec "$(( $(cat "$work/vmout/finished_epoch") - $(cat "$work/vmout/started_epoch") ))" \
+  --argjson started_epoch "$started_epoch" --argjson finished_epoch "$finished_epoch" \
   --argjson exit_code "$exit_code" --argjson timed_out "$timed_out" --argjson removed_fields "$removed" \
-  --argjson skills_dir_entries "$skills_entries" \
+  --argjson skills_dir_entries "$skills_entries" --argjson app_symlinks "$app_symlinks" \
   '{run_id: $run_id, condition: $condition, base_run_id: (if $base_run_id == "" then null else $base_run_id end),
     model: $model, effort: $effort, prompt: $prompt, time_limit_sec: $time_limit_sec, vm: $vm,
-    started_at: $started_at, finished_at: $finished_at, wall_sec: $wall_sec,
+    started_at: $started_at, finished_at: $finished_at,
+    wall_sec: (if $started_epoch != null and $finished_epoch != null then $finished_epoch - $started_epoch else null end),
     claude_exit_code: $exit_code, timed_out: $timed_out, skills_dir_entries: $skills_dir_entries,
+    app_symlink_count: ($app_symlinks | length), app_symlinks: $app_symlinks,
     removed_fields_from_claude_json: $removed_fields}' \
   > "$out/run.json"
 log "done: $out"
