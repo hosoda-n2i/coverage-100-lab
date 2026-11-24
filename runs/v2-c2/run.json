@@ -1,0 +1,21 @@
+{
+  "run_id": "v2-c2",
+  "condition": 2,
+  "base_run_id": null,
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "prompt": "prompts/build.md + prompts/build-coverage.md",
+  "time_limit_sec": 14400,
+  "vm": "cov-lab-v2-c2",
+  "started_at": "2026-11-24T08:42:14Z",
+  "finished_at": "2026-11-24T08:56:43Z",
+  "wall_sec": 869,
+  "claude_exit_code": 0,
+  "timed_out": false,
+  "skills_dir_entries": 0,
+  "app_symlink_count": 0,
+  "app_symlinks": [],
+  "removed_fields_from_claude_json": [],
+  "harness_commit": "4d70f61a8b3698b4fab62d81e90ace8c4490faeb",
+  "harness_dirty": false
+}

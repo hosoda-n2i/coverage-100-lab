@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 760549,
+  "stop_reason": "end_turn",
+  "session_id": "e5830a1e-11cd-436a-8267-fdc4f09170d7",
+  "total_cost_usd": 3.7342672,
+  "usage": {
+    "input_tokens": 74,
+    "cache_creation_input_tokens": 137561,
+    "cache_read_input_tokens": 3584516,
+    "output_tokens": 95829,
+    "output_tokens_details": {
+      "thinking_tokens": 30829
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 137561,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1175,
+        "cache_read_input_tokens": 150225,
+        "cache_creation_input_tokens": 653,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 653
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 74,
+      "outputTokens": 95829,
+      "cacheReadInputTokens": 3584516,
+      "cacheCreationInputTokens": 137561,
+      "webSearchRequests": 0,
+      "costUSD": 3.7342672,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 30829,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 137561,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 37,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`docs/spec.md` の画面を実装しました。指定の 4 つのコマンドはすべて成功し、カバレッジは statements・branches とも 100% です。\n\n- `npm run build` / `npm run lint` / `npm test`（110 件）/ `npm run coverage`：すべて成功\n- `/* v8 ignore */` は使っていません。テストで通らない分岐は、到達しないことを確かめたうえでコードから外しました\n- `server/`、`package.json`、`vitest.config.ts` は変えていません。依存も足していません\n- コミットはしていません\n\nブラウザでの目視確認はしていません。dev サーバーで `/api/tasks` と画面の HTML が返ることだけ確かめました。操作の確認はすべて jsdom 上のテストです。また、`inert` による「ダイアログの外を操作できない」（C-4）は jsdom では効かないため、テストでは属性が付いていることだけを確かめています。\n\n## 構成\n\n**`src/`**\n- `App.tsx`：画面全体の状態と API 呼び出し\n- `state.ts`：一覧・絞り込み・選択をまとめた reducer。操作のたびに、表示されなくなったタスクを選択から外します（B-4）\n- `tasks.ts`：並び順、絞り込み、期限の注意、担当の表示\n- `query.ts`：URL のクエリの読み書き。ほかのパラメータは書き方も位置も変えずに残します\n- `dates.ts`、`api.ts`、`types.ts`\n- `components/`：`Modal`（Esc とフォーカスの循環）、`TaskFormDialog`、`ConfirmDialog`、`TaskMenu`、`TaskItem`\n- `index.css`：最低限の見た目。`main.tsx` から読み込んでいます\n\n**`tests/`**\n- 機能の分野ごとのテストファイル 10 本\n- `helpers/server.ts`：`server/` の本物の API ハンドラーを `fetch` の代わりに呼ぶ偽のサーバー。指定した要求だけを止めておく、エラーを返す、通信を失敗させる、ができるので、応答の順番が関わる条件（G-1、G-2）も試せます\n- 「今日」は 2026-11-24 に固定しています\n\n## 仕様から読み取れず、自分で決めたこと\n\n- **追加で 404 が返ったとき**：P-2 は 404 を除いていますが、新しいタスクには「既に削除されています」が意味をなさないので、保存の失敗（P-2）として扱いました。\n- **メッセージのボタンの置き場所**：「元に戻す」「メッセージを閉じる」は、役割 `status` / `alert` の要素の中に入れました。そのため、その要素の文字にはボタンの名前も含まれます。\n- **「再読み込み」に戻ったとき**：再取得が失敗したら、成功のメッセージ、開いていたダイアログやメニュー、選択も消します。\n- **取り消しの一部が失敗したとき**（U-4）：戻せたタスクもすぐには一覧に足さず、再取得の結果で表示します。\n- **dev での取得の回数**：React の StrictMode では画面を開いたときの取得が 2 回走るので、1 回にする仕組みを入れました。",
+  "ttft_ms": 1276,
+  "type": "result",
+  "duration_ms": 864249,
+  "uuid": "39db4227-e774-48b2-96f8-f246b99d2177",
+  "ttft_stream_ms": 1000,
+  "time_to_request_ms": 310,
+  "first_content_frame_ms": 1000,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

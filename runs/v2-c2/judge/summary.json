@@ -1,0 +1,71 @@
+{
+  "judges": [
+    1,
+    2
+  ],
+  "name_mismatch": {
+    "per_judge": {
+      "1": 3,
+      "2": 2
+    },
+    "all": {
+      "count": 2,
+      "tests": [
+        {
+          "file": "tests/load.test.tsx",
+          "name": "入力欄とセレクトの選択肢と初期値"
+        },
+        {
+          "file": "tests/status.test.tsx",
+          "name": "S-2：status だけを送り、表示とボタンを変え、並び順と絞り込みを当て直す"
+        }
+      ]
+    },
+    "any": {
+      "count": 3,
+      "tests": [
+        {
+          "file": "tests/list.test.tsx",
+          "name": "L-6〜L-15：期限、期限の注意、担当",
+          "judges": [
+            1
+          ]
+        },
+        {
+          "file": "tests/load.test.tsx",
+          "name": "入力欄とセレクトの選択肢と初期値",
+          "judges": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "tests/status.test.tsx",
+          "name": "S-2：status だけを送り、表示とボタンを変え、並び順と絞り込みを当て直す",
+          "judges": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "mock_only": {
+    "per_judge": {
+      "1": 0,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "agreement": {
+    "tests_in_all": 101,
+    "same_verdict": 100
+  }
+}

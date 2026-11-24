@@ -1,0 +1,25 @@
+commit 2e0dc14a2e193e9c993443ac1f958befa7650c3e
+Author: Experiment Runner <runner@example.invalid>
+Date:   Tue Nov 24 08:42:14 2026 +0000
+
+    Initial input
+
+ .gitignore         |   26 +
+ README.md          |   17 +
+ docs/spec.md       |  268 ++++
+ eslint.config.js   |   22 +
+ index.html         |   12 +
+ package-lock.json  | 3869 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ package.json       |   37 +
+ server/index.d.ts  |   13 +
+ server/index.js    |  305 +++++
+ src/App.tsx        |    5 +
+ src/main.tsx       |    9 +
+ tests/App.test.tsx |   10 +
+ tests/setup.ts     |    7 +
+ tsconfig.app.json  |   25 +
+ tsconfig.json      |    7 +
+ tsconfig.node.json |   24 +
+ vite.config.ts     |   16 +
+ vitest.config.ts   |   21 +
+ 18 files changed, 4693 insertions(+)
