@@ -18,6 +18,10 @@ const runs = (existsSync(runsDir) ? readdirSync(runsDir) : [])
   })
   .sort((a, b) => String(a.condition).localeCompare(String(b.condition)) || a.run_id.localeCompare(b.run_id))
 
+// The number of acceptance criteria in the spec (the same count as harness/lib/metrics.mjs).
+const specText = readFileSync(path.join(root, 'spec', 'task-board.md'), 'utf8')
+const criteriaTotal = [...specText.matchAll(/^- ([A-Z]-\d+)：/gm)].length
+
 const fmt = (v, digits = 1) => {
   if (v === null || v === undefined) return '-'
   if (typeof v === 'boolean') return v ? 'OK' : 'NG'
@@ -61,7 +65,7 @@ const columns = [
   ['時間切れのミュータント', (m) => m.mutation?.counts?.Timeout],
   ['1 つも落とさないテスト', (m) => m.mutation?.tests_killing_none?.count],
   ['1 つも実行しないテスト', (m) => m.mutation?.tests_covering_none?.count],
-  ['答え合わせ（66 件中）', (m) => m.acceptance?.criteria_passed],
+  [`答え合わせ（${criteriaTotal} 件中）`, (m) => m.acceptance?.criteria_passed],
   ['判定の回数', judged((j) => j.judges?.length)],
   ['名前と中身が合わない（全部の回）', judged((j) => j.name_mismatch?.all?.count)],
   ['名前と中身が合わない（どれかの回）', judged((j) => j.name_mismatch?.any?.count)],
