@@ -8,6 +8,7 @@
 harness/run.sh 1 c1-01            # 条件 1
 harness/run.sh 2 c2-01            # 条件 2
 harness/run.sh 3 c3-01 c2-01      # 条件 3（もとにする条件 2 の実行 ID を渡す）
+harness/run.sh 4 c4-01 c2-01      # 条件 4（同じく条件 2 の実行 ID を渡す）
 ```
 
 VM `cov-lab-<実行 ID>` を作って中で `claude -p` を動かし、`runs/<実行 ID>/` に `app/`、`claude.json`、`run.json`、`prompt.md`、`git-log.txt`、`raw/` を置く。終わったら VM を消す。
