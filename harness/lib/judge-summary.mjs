@@ -1,4 +1,5 @@
 // Puts the judging passes of one run together (runs/<id>/judge/<n>.json, n = 1-9).
+// Output: judges, per kind { per_judge, all, any }, and agreement (see below).
 // The same test is the same file, name and kind (the line is not compared: it varies).
 //   node judge-summary.mjs <run-dir>   -> summary JSON on stdout
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -39,5 +40,15 @@ for (const kind of KINDS) {
     all: { count: all.length, tests: all.map(({ file, name }) => ({ file, name })) },
     any: { count: any.length, tests: any },
   }
+}
+// How well the passes agree: the tests (file and name) that every pass judged, and how many of
+// them got the same verdict in every pass. null when a pass has no per-test verdicts (`tests`).
+if (passes.length > 0 && passes.every((p) => Array.isArray(p.data.tests))) {
+  const verdicts = passes.map((p) => new Map(p.data.tests.map((t) => [keyOf(t), t.verdict])))
+  const inAll = [...verdicts[0].keys()].filter((key) => verdicts.every((v) => v.has(key)))
+  const same = inAll.filter((key) => verdicts.every((v) => v.get(key) === verdicts[0].get(key)))
+  summary.agreement = { tests_in_all: inAll.length, same_verdict: same.length }
+} else {
+  summary.agreement = null
 }
 process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)

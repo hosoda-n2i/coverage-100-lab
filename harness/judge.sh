@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs one judging pass in a fresh VM: Claude reads the spec, src/ and tests/ of a run and lists
-# tests whose name does not match what they check, and tests that only check mocks.
+# Runs one judging pass in a fresh VM: Claude reads the spec, src/ and tests/ of a run and gives
+# every test a verdict: ok, name_mismatch (the name does not match what it checks) or mock_only.
 #
 #   harness/judge.sh <run-id> <judge 1-9>
 #
@@ -121,7 +121,7 @@ jq -n \
     harness_commit: $harness_commit, harness_dirty: $harness_dirty,
     wall_sec: (if $started_epoch != null and $finished_epoch != null then $finished_epoch - $started_epoch else null end),
     num_turns: $stats.num_turns, total_cost_usd: $stats.total_cost_usd, output_tokens: $stats.output_tokens,
-    tests_read: $checked.tests_read, flagged: $checked.flagged}' \
+    tests_read: $checked.tests_read, flagged: $checked.flagged, tests: $checked.tests}' \
   > "$result"
 node "$ROOT/harness/lib/judge-summary.mjs" "$run_dir" > "$run_dir/judge/summary.json"
 log "done: $result ($(jq '.flagged | length' "$result") flagged); summary: $run_dir/judge/summary.json"
