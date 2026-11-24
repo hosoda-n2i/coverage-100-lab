@@ -217,6 +217,20 @@ const acceptance = {
   failed_tests: specs.filter((s) => !s.ok).map((s) => `${s.file} › ${s.title}`),
 }
 
+// ---- mutator (condition 4): the mutants recorded as equivalent, from the app ----
+// mutator.accepted.json is { "<key>": { "reason": string, "where"?: "file:line:col a -> b" } }.
+// null when the file does not exist (other conditions) or does not parse.
+const acceptedJson = readJson(path.join(runDir, 'app', 'mutator.accepted.json'))
+const acceptedEntries =
+  acceptedJson && typeof acceptedJson === 'object' && !Array.isArray(acceptedJson)
+    ? Object.entries(acceptedJson).map(([key, v]) => ({
+        key,
+        where: typeof v?.where === 'string' ? v.where : null,
+        reason: typeof v?.reason === 'string' ? v.reason : null,
+      }))
+    : null
+const mutatorAccepted = acceptedEntries ? { count: acceptedEntries.length, entries: acceptedEntries } : null
+
 // ---- timings ----
 const timings_sec = Object.fromEntries(Object.entries(steps).map(([k, v]) => [k, v.sec]))
 for (const [k, v] of Object.entries(macSteps)) {
@@ -247,6 +261,7 @@ const metrics = {
   // Tests that called expect no times at run time; lint_rules keeps the vitest/expect-expect count.
   no_assertion_tests: noAssertionTests,
   mutation,
+  mutator_accepted: mutatorAccepted,
   acceptance,
   timings_sec,
 }

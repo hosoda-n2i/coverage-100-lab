@@ -47,7 +47,7 @@ else
   condition="$(jq -r '.condition // empty' "$run_dir/run.json" 2> /dev/null || true)"
   case "$condition" in
     2) delivered="$ROOT/conditions/2/vitest.config.ts" ;;
-    3) delivered="$RUNS_DIR/$(jq -r .base_run_id "$run_dir/run.json")/app/vitest.config.ts" ;;
+    3 | 4) delivered="$RUNS_DIR/$(jq -r .base_run_id "$run_dir/run.json")/app/vitest.config.ts" ;;
     *) delivered="$ROOT/scaffold/vitest.config.ts" ;;
   esac
   [ -f "$delivered" ] || die "delivered config not found: $delivered"
