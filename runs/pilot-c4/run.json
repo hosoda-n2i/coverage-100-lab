@@ -1,0 +1,21 @@
+{
+  "run_id": "pilot-c4",
+  "condition": 4,
+  "base_run_id": "pilot-c2",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "prompt": "prompts/mutation.md",
+  "time_limit_sec": 14400,
+  "vm": "cov-lab-pilot-c4",
+  "started_at": "2026-11-24T09:35:02Z",
+  "finished_at": "2026-11-24T09:56:03Z",
+  "wall_sec": 1261,
+  "claude_exit_code": 0,
+  "timed_out": false,
+  "skills_dir_entries": 0,
+  "app_symlink_count": 0,
+  "app_symlinks": [],
+  "removed_fields_from_claude_json": [],
+  "harness_commit": "1bf1107477e942f964ce00e34f47dbd16bf493f6",
+  "harness_dirty": false
+}

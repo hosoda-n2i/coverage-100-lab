@@ -1,0 +1,495 @@
+{
+  "run_id": "pilot-c4",
+  "condition": 4,
+  "base_run_id": "pilot-c2",
+  "claude": {
+    "duration_ms": 2402,
+    "duration_api_ms": 324256,
+    "num_turns": 1,
+    "total_cost_usd": 2.7524063999999995,
+    "tokens": {
+      "input": 4,
+      "output": 148,
+      "cache_creation": 1516,
+      "cache_read": 158381
+    },
+    "model_usage": {
+      "claude-opus-5-5": {
+        "inputTokens": 80,
+        "outputTokens": 35539,
+        "cacheReadInputTokens": 4343332,
+        "cacheCreationInputTokens": 146580,
+        "webSearchRequests": 0,
+        "costUSD": 2.7524063999999995,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 18456,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 146580,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "is_error": false,
+    "subtype": "success",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_sec": 1261
+  },
+  "install": {
+    "mode": "ci"
+  },
+  "completion": {
+    "build": true,
+    "lint": true,
+    "test": true,
+    "coverage_script": true,
+    "lint_tests_script": null,
+    "tests": {
+      "total": 150,
+      "passed": 150,
+      "failed": 0,
+      "skipped": 0,
+      "files": 12
+    }
+  },
+  "size": {
+    "src": {
+      "files": 13,
+      "lines": 1133
+    },
+    "tests": {
+      "files": 17,
+      "lines": 2330
+    }
+  },
+  "src_test_files": [],
+  "coverage": {
+    "as_written": {
+      "statements": 100,
+      "branches": 100,
+      "functions": 100,
+      "lines": 100
+    },
+    "without_ignores": {
+      "statements": 100,
+      "branches": 100,
+      "functions": 100,
+      "lines": 100
+    }
+  },
+  "ignores": {
+    "count": 0,
+    "by_tool": {},
+    "items": []
+  },
+  "coverage_config": {
+    "config_file": "vitest.config.ts",
+    "file_changed": false,
+    "coverage_settings_changed": false,
+    "changed_keys": [],
+    "load_error": null
+  },
+  "lint_rules": {
+    "counts": {
+      "vitest/expect-expect": 2,
+      "vitest/no-conditional-in-test": 0,
+      "local/expect-uses-value": 0
+    },
+    "total": 2,
+    "parse_errors": 0,
+    "items": [
+      {
+        "file": "tests/loading.test.tsx",
+        "line": 50,
+        "rule": "vitest/expect-expect",
+        "message": "Test has no assertions"
+      },
+      {
+        "file": "tests/loading.test.tsx",
+        "line": 87,
+        "rule": "vitest/expect-expect",
+        "message": "Test has no assertions"
+      }
+    ]
+  },
+  "no_assertion_tests": {
+    "count": 0,
+    "tests": [],
+    "other_failures": 0
+  },
+  "mutation": {
+    "timeout_ms": 900000,
+    "counts": {
+      "Killed": 587,
+      "Timeout": 0,
+      "Survived": 25,
+      "NoCoverage": 0,
+      "CompileError": 0,
+      "RuntimeError": 3,
+      "Ignored": 0,
+      "Pending": 0
+    },
+    "errors": 3,
+    "score_total_pct": 95.92,
+    "score_covered_pct": 95.92,
+    "tests_total": 150,
+    "tests_killing_none": {
+      "count": 1,
+      "tests": [
+        {
+          "file": "tests/taskUtils.test.ts",
+          "name": "taskUtils > sortTasks は元の配列を変えない"
+        }
+      ]
+    },
+    "tests_covering_none": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "mutator_accepted": {
+    "count": 24,
+    "entries": [
+      {
+        "key": "119ziz732rq",
+        "where": "src/components/TaskMenu.tsx:57:12 current + step -> current - step",
+        "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）"
+      },
+      {
+        "key": "11ieqx58o5",
+        "where": "src/api.ts:46:7 tasks.ok && members.ok -> (tasks.ok || members.ok)",
+        "reason": "equivalent: 片方が失敗した ApiResult は data を持たないので、|| にしても後ろの Array.isArray(...data) が false になり、どの応答でも null を返す"
+      },
+      {
+        "key": "11n4xa5wotm",
+        "where": "src/components/TaskMenu.tsx:56:18 event.key === 'ArrowDown' -> event.key !== 'ArrowDown'",
+        "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）"
+      },
+      {
+        "key": "13ruu4z9gew",
+        "where": "src/components/Modal.tsx:25:11 opener.isConnected -> true",
+        "reason": "equivalent: 文書から外れた要素の focus() は何もしない（フォーカスできる領域でない）ので、isConnected を確かめなくても結果は同じ"
+      },
+      {
+        "key": "14ejzz6p0fo",
+        "where": "src/components/TaskMenu.tsx:56:32 'ArrowDown' -> ''",
+        "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）"
+      },
+      {
+        "key": "14v0w3rhq67",
+        "where": "src/taskUtils.ts:45:33 task.dueDate === null -> false",
+        "reason": "equivalent: dueDate が null のとき null < 'YYYY-MM-DD' は false（NaN との比較）、null === today も false なので、どの入力でも同じく null を返す"
+      },
+      {
+        "key": "18xfzz7wgaa",
+        "where": "src/taskUtils.ts:64:9 a.dueDate === null -> false",
+        "reason": "equivalent: a.dueDate が null で b.dueDate が文字列のとき、次の比較 null < 'YYYY-MM-DD' が false で 1 を返すので、どの入力でも結果が同じ"
+      },
+      {
+        "key": "1hm1t4iwbk8",
+        "where": "src/App.tsx:47:6 [] -> [\"Stryker was here!\"]",
+        "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ"
+      },
+      {
+        "key": "1n6dirjfsnk",
+        "where": "src/App.tsx:32:17 ++loadSeq.current -> --loadSeq.current",
+        "reason": "equivalent: loadSeq は取得ごとに違う値であればよく、比べるのは等しいかどうかだけ。減らしても毎回違う値になり、いちばん新しい取得だけが一致する"
+      },
+      {
+        "key": "1pqstfueohr",
+        "where": "src/App.tsx:112:112 [] -> [\"Stryker was here!\"]",
+        "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ"
+      },
+      {
+        "key": "1rc1hqrevpi",
+        "where": "src/taskUtils.ts:66:12 a.dueDate < b.dueDate -> a.dueDate <= b.dueDate",
+        "reason": "equivalent: このブロックは a.dueDate !== b.dueDate のときだけ通るので、< と <= の結果は常に同じ"
+      },
+      {
+        "key": "1rgsh3krvno",
+        "where": "src/components/Modal.tsx:27:5 [opener] -> []",
+        "reason": "equivalent: opener は初期化関数だけで決まる useState の値で変わらないので、依存配列が [opener] でも [] でも、アンマウント時に 1 回だけ動く"
+      },
+      {
+        "key": "1rjkmag532e",
+        "where": "src/App.tsx:18:46 [] -> [\"Stryker was here!\"]",
+        "reason": "equivalent: tasks の初期値は表示されない。一覧の表示（view が ready）になるのは setTasks(board.tasks) と同時だけ"
+      },
+      {
+        "key": "1slq6d6ogcp",
+        "where": "src/App.tsx:38:17 'ready' -> ''",
+        "reason": "equivalent: 描画は view が 'loading' か 'error' かだけを見て、それ以外はすべて一覧の表示になるので、'' でも同じ表示になる"
+      },
+      {
+        "key": "1swl4bkh6mb",
+        "where": "src/api.ts:46:7 tasks.ok && members.ok -> true",
+        "reason": "equivalent: 失敗した ApiResult は data を持たないので、ok を見なくても後ろの Array.isArray(tasks.data) / Array.isArray(members.data) が false になり、どの応答でも null を返す"
+      },
+      {
+        "key": "213604xr791",
+        "where": "src/App.tsx:113:108 [] -> [\"Stryker was here!\"]",
+        "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ"
+      },
+      {
+        "key": "28vpq8iyhel",
+        "where": "src/components/TaskFormDialog.tsx:38:22 task.assigneeId !== null -> true",
+        "reason": "equivalent: assigneeId が null のとき、メンバーの id は文字列なので members.some(m => m.id === null) は false。結果は task.assigneeId（null）になり、元のコードと同じ null になる"
+      },
+      {
+        "key": "cqvqqfd8uc",
+        "where": "src/App.tsx:111:58 [] -> [\"Stryker was here!\"]",
+        "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ"
+      },
+      {
+        "key": "fgkvkikvdq",
+        "where": "src/App.tsx:54:9 success === null -> false",
+        "reason": "equivalent: success が null のときにタイマーを置いても、3 秒後に setSuccess(null) で同じ値を入れるだけで React は何もしない。success が変わればタイマーは片付けられる"
+      },
+      {
+        "key": "m5k5b5ir7r",
+        "where": "src/components/TaskMenu.tsx:56:18 event.key === 'ArrowDown' -> true",
+        "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）"
+      },
+      {
+        "key": "o8zvdz88j6",
+        "where": "src/App.tsx:51:6 [load] -> []",
+        "reason": "equivalent: load は依存のない useCallback で常に同じ関数なので、依存配列が [load] でも [] でも effect はマウント時に 1 回だけ動く"
+      },
+      {
+        "key": "p4py2d3s20",
+        "where": "src/components/TaskMenu.tsx:56:50 -1 -> +1",
+        "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）"
+      },
+      {
+        "key": "wqbw160n6j",
+        "where": "src/App.tsx:19:52 [] -> [\"Stryker was here!\"]",
+        "reason": "equivalent: members の初期値は表示されない。一覧の表示（view が ready）になるのは setMembers(board.members) と同時だけ"
+      },
+      {
+        "key": "yj4zsodm48",
+        "where": "src/components/TaskMenu.tsx:56:18 event.key === 'ArrowDown' -> false",
+        "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）"
+      }
+    ]
+  },
+  "acceptance": {
+    "ran": true,
+    "criteria_total": 103,
+    "criteria_passed": 63,
+    "criteria": {
+      "L-1": true,
+      "L-2": true,
+      "L-3": false,
+      "L-4": true,
+      "L-5": true,
+      "L-6": true,
+      "L-7": true,
+      "L-8": true,
+      "L-9": true,
+      "L-10": true,
+      "L-11": true,
+      "L-12": true,
+      "L-13": true,
+      "L-14": false,
+      "L-15": false,
+      "O-1": false,
+      "O-2": false,
+      "O-3": false,
+      "O-4": false,
+      "O-5": false,
+      "F-1": true,
+      "F-2": true,
+      "F-3": true,
+      "F-4": true,
+      "F-5": true,
+      "F-6": false,
+      "Q-1": false,
+      "Q-2": false,
+      "Q-3": false,
+      "Q-4": false,
+      "S-1": true,
+      "S-2": true,
+      "S-3": true,
+      "S-4": true,
+      "S-5": true,
+      "S-6": true,
+      "M-1": true,
+      "M-2": true,
+      "M-3": true,
+      "M-4": true,
+      "A-1": true,
+      "A-2": true,
+      "A-3": true,
+      "A-4": true,
+      "A-5": true,
+      "V-1": true,
+      "V-2": true,
+      "V-3": true,
+      "V-4": true,
+      "V-5": true,
+      "V-6": true,
+      "V-7": true,
+      "P-1": true,
+      "P-2": true,
+      "P-3": true,
+      "C-1": true,
+      "C-2": true,
+      "C-3": true,
+      "C-4": false,
+      "E-1": true,
+      "E-2": true,
+      "E-3": true,
+      "E-4": true,
+      "E-5": true,
+      "E-6": true,
+      "D-1": false,
+      "D-2": true,
+      "D-3": true,
+      "D-4": true,
+      "D-5": true,
+      "D-6": true,
+      "D-7": true,
+      "B-1": false,
+      "B-2": false,
+      "B-3": false,
+      "B-4": false,
+      "B-5": false,
+      "B-6": false,
+      "B-7": false,
+      "B-8": false,
+      "B-9": false,
+      "B-10": false,
+      "B-11": false,
+      "B-12": false,
+      "U-1": false,
+      "U-2": false,
+      "U-3": false,
+      "U-4": false,
+      "U-5": false,
+      "K-1": false,
+      "K-2": false,
+      "K-3": false,
+      "K-4": false,
+      "K-5": false,
+      "K-6": false,
+      "K-7": true,
+      "N-1": false,
+      "N-2": true,
+      "N-3": true,
+      "R-1": true,
+      "R-2": true,
+      "G-1": true,
+      "G-2": false
+    },
+    "tests_total": 228,
+    "tests_passed": 148,
+    "failed_tests": [
+      "bulk.spec.ts › B-1 タスクごとに、名前「{タイトル} を選択」のチェックボックスを置き、初めはどれも選んでいない",
+      "bulk.spec.ts › B-2 「表示中をすべて選択」は一覧を表示している間だけ表示する",
+      "bulk.spec.ts › B-2 「表示中をすべて選択」は、表示中のタスクがすべて選ばれているときだけチェックが入る",
+      "bulk.spec.ts › B-3 「表示中をすべて選択」で表示中のタスクをすべて選び、もう一度押すとすべて外す",
+      "bulk.spec.ts › B-4 絞り込みで表示されなくなったタスクは選択から外し、もう一度表示されても選んだ状態に戻さない",
+      "bulk.spec.ts › B-4 状態の変更と削除で表示されなくなったタスクは選択から外す",
+      "bulk.spec.ts › B-4 再取得で表示されなくなったタスクは選択から外す",
+      "bulk.spec.ts › B-5 1 件以上選んでいる間だけ、選択中の件数と一括の操作のボタン 4 つを表示する",
+      "bulk.spec.ts › B-6 その状態に変えられるタスクにだけ、1 件につき 1 回 PATCH で status を送る",
+      "bulk.spec.ts › B-6 いまの状態と違っても、サーバーが認めない変更（未着手→完了）は送らない",
+      "bulk.spec.ts › B-6 変えられるタスクが 1 件もない状態のボタンは押せない",
+      "bulk.spec.ts › B-7 応答がすべて返るまで、一括の操作のボタン、チェックボックス、対象のタスクのボタンは押せない",
+      "bulk.spec.ts › B-8 成功したタスクを応答で置き換え、「{n} 件の状態を変更しました。」を表示する",
+      "bulk.spec.ts › B-8 送らなかったタスクがあれば、その件数を同じメッセージの続きに足す",
+      "bulk.spec.ts › B-8 成功のあと、並び順と絞り込みを当て直す",
+      "bulk.spec.ts › B-9 失敗があれば「{k} 件の状態を変更できませんでした。」を表示し、成功のメッセージも出す。500 では再取得しない",
+      "bulk.spec.ts › B-9 すべて失敗したら、成功のメッセージは出さない",
+      "bulk.spec.ts › B-9 失敗に 404 か 409 があれば、応答がすべて返ったあとに 1 回だけ再取得する",
+      "bulk.spec.ts › B-10 一括の状態の変更のあと、失敗したタスクだけを選んだ状態に残す",
+      "bulk.spec.ts › B-10 すべて成功したら、選択をすべて外す",
+      "bulk.spec.ts › B-10 一括の削除のあと、失敗したタスクだけを選んだ状態に残す",
+      "bulk.spec.ts › B-11 「選択したタスクを削除」で、確認のダイアログ「選択したタスクを削除」を開く",
+      "bulk.spec.ts › B-11 「キャンセル」と Esc キーは削除せずに閉じ、外をクリックしても閉じない",
+      "bulk.spec.ts › B-11 応答がすべて返るまで「削除中...」で押せず、「キャンセル」も押せず、Esc でも閉じない",
+      "bulk.spec.ts › B-12 選んだタスクに 1 件につき 1 回 DELETE を送り、閉じて一覧から消し、「{n} 件のタスクを削除しました。」を表示する",
+      "bulk.spec.ts › B-12 失敗があれば閉じたうえで「{k} 件のタスクを削除できませんでした。」を表示する。500 では再取得しない",
+      "bulk.spec.ts › B-12 すべて失敗しても閉じる。成功のメッセージは出さない",
+      "bulk.spec.ts › B-12 失敗に 404 があれば、応答がすべて返ったあとに 1 回だけ再取得する",
+      "bulk.spec.ts › C-4 一括の削除の確認のダイアログが開いている間、外の要素は操作できない",
+      "delete.spec.ts › D-1 「削除」を選ぶと、確認のダイアログ（alertdialog「タスクを削除」）を開く。本文とボタン",
+      "filter.spec.ts › F-6 並び順の指定も、追加・削除・元に戻す・状態の変更・再取得のあとも保つ",
+      "focus.spec.ts › K-1 削除の確認のダイアログを開いたら「キャンセル」にフォーカスを移す",
+      "focus.spec.ts › K-2 編集で一覧に表示されなくなったら「タスクを追加」にフォーカスを移す",
+      "focus.spec.ts › K-2 削除の確認を閉じたら、メニューを開くボタンか「選択したタスクを削除」にフォーカスを戻す",
+      "focus.spec.ts › K-3 削除したあとは、すぐ後ろに並んでいたタスクのメニューを開くボタンにフォーカスを移す",
+      "focus.spec.ts › K-3 最後のタスクを削除したら、すぐ前のタスク。ほかになければ「タスクを追加」",
+      "focus.spec.ts › K-4 一括の削除のあとは「タスクを追加」にフォーカスを移す",
+      "focus.spec.ts › K-4 404 で編集と削除のダイアログを閉じたあとは「タスクを追加」にフォーカスを移す",
+      "focus.spec.ts › K-5 追加と編集のダイアログでは、Tab と Shift+Tab が端で反対の端へ移り、外に出ない",
+      "focus.spec.ts › K-5 削除の確認のダイアログでも、Tab と Shift+Tab が端で反対の端へ移り、外に出ない",
+      "focus.spec.ts › K-6 ↓ ↑ キーで項目を移り、端では反対の端へ。Home と End で最初と最後へ",
+      "list.spec.ts › L-14 完了でなく、期限が明日から 7 日後までなら「あと {n} 日」を表示する",
+      "list.spec.ts › L-14 日数は月と年をまたいで暦の日数で数える",
+      "list.spec.ts › L-14 うるう年の 2 月をまたぐ日数",
+      "list.spec.ts › L-14 「今日」はブラウザのローカルの日付（UTC ではまだ前日の時刻）",
+      "list.spec.ts › L-15 完了でなく、期限が今日より前なら「期限切れ」に加えて「{n} 日超過」を別の要素で表示する",
+      "list.spec.ts › L-15 「今日」はブラウザのローカルの日付（UTC ではまだ前日の時刻）",
+      "loading.spec.ts › L-3 エラーの表示になる前の絞り込みと並び順の指定を、再読み込みのあとも保つ",
+      "notice.spec.ts › N-1 消す前に次の成功のメッセージが出たら置き換え、そこから、置き換えたメッセージの秒数のあとに消す（削除は 5 秒）",
+      "query.spec.ts › Q-1 「状態」「キーワード」「並び順」を変えるたびに、URL のクエリをすぐ変える",
+      "query.spec.ts › Q-1 初期値に戻したパラメータは付けない",
+      "query.spec.ts › Q-1 この 3 つ以外のパラメータは、変えずに残す",
+      "query.spec.ts › Q-2 URL を変えても、ブラウザの履歴の数を増やさない",
+      "query.spec.ts › Q-3 画面を開いたときは、URL のクエリで初期値を決める",
+      "query.spec.ts › Q-3 再読み込みしても、同じ指定で表示する",
+      "query.spec.ts › Q-4 知らない値は初期値として扱い、URL から外す。履歴の数は増やさない",
+      "query.spec.ts › Q-4 大文字の違う値も知らない値として扱う",
+      "query.spec.ts › Q-4 同じ名前のパラメータが複数あれば最初の値を使い、1 つに直す",
+      "sort.spec.ts › O-1 「並び順」はラベル付きのセレクトで、選択肢は 3 つ、初期値は「期限の早い順」",
+      "sort.spec.ts › O-1 選んだ順に並べ、「期限の早い順」に戻すと L-5 の順に戻す",
+      "sort.spec.ts › O-2 「作成の新しい順」は、期限によらず作成日時の新しい順（時刻まで比べる）",
+      "sort.spec.ts › O-3 「タイトル順」は、小文字にしたタイトルを < で比べた小さい順",
+      "sort.spec.ts › O-3 小文字にして同じタイトルどうしは、作成日時の新しい順",
+      "sort.spec.ts › O-4 作成日時まで同じタスクどうしは、id の小さい順（どの並び順でも）",
+      "sort.spec.ts › O-4 期限のないタスクどうしでも、作成日時まで同じなら id の小さい順",
+      "sort.spec.ts › O-5 追加と編集のあとも、選んだ並び順で並べる",
+      "sort.spec.ts › O-5 状態の変更と再取得のあとも、選んだ並び順で並べる",
+      "stale.spec.ts › G-2 状態の変更の応答より先に、あとから始めた再取得の結果を使っていたら、その応答で置き換えない",
+      "stale.spec.ts › G-2 一括の状態の変更でも、あとから始めた再取得の結果を使っていたら、応答で置き換えない",
+      "undo.spec.ts › U-1 削除の成功のメッセージに「元に戻す」を添え、5 秒後に消す",
+      "undo.spec.ts › U-1 一括の削除の成功のメッセージにも「元に戻す」を添え、5 秒後に消す",
+      "undo.spec.ts › U-2 「元に戻す」を押すとメッセージを消し、消したタスクに POST /api/tasks/:id/restore を送る",
+      "undo.spec.ts › U-2 一括の削除では、消したタスク 1 件につき 1 回送る",
+      "undo.spec.ts › U-3 成功したら、戻したタスクを並び順に従って表示し、「削除を取り消しました。」を表示する。GET は呼ばない",
+      "undo.spec.ts › U-3 戻したタスクは絞り込みに従って表示し、選んでいない状態にする",
+      "undo.spec.ts › U-3 「削除を取り消しました。」は 3 秒後に消す",
+      "undo.spec.ts › U-4 失敗したら「削除を取り消せませんでした。」を表示し、再取得する",
+      "undo.spec.ts › U-4 一部だけ失敗しても、成功のメッセージは出さず、再取得で戻ったタスクを表示する",
+      "undo.spec.ts › U-5 続けて削除したら、「元に戻す」で戻すのは最後の削除で消したタスクだけ",
+      "undo.spec.ts › U-5 削除のメッセージがほかの成功のメッセージに置き換わったら、戻せない"
+    ]
+  },
+  "timings_sec": {
+    "install": 2.1,
+    "build": 1.1,
+    "lint": 0.9,
+    "test": 2.4,
+    "test_json": 2.2,
+    "coverage_script": 2.6,
+    "size": 0,
+    "ignores": 0,
+    "src_tests": 0,
+    "coverage_config": 0.1,
+    "coverage_asis": 2.6,
+    "assertions": 2.4,
+    "measure_tools_install": 6.9,
+    "lint_tests": 0.6,
+    "stryker": 1529.8,
+    "strip_ignores": 0,
+    "coverage_noignore": 3,
+    "mac_vm": 6,
+    "mac_vm_measure": 1563,
+    "mac_acceptance": 305
+  },
+  "harness_commit": "1bf1107477e942f964ce00e34f47dbd16bf493f6",
+  "harness_dirty": false
+}

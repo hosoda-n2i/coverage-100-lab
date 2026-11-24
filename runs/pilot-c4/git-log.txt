@@ -1,0 +1,58 @@
+commit 4cca3e1113f39b6c7700b0e5b08fd87baf6b726b
+Author: Experiment Runner <runner@example.invalid>
+Date:   Tue Nov 24 09:35:01 2026 +0000
+
+    Initial input
+
+ .claude/skills/mutation-test-loop/SKILL.md   |   91 +
+ .claude/skills/mutator/SKILL.md              |   87 +
+ .claude/skills/mutator/references/ci.md      |   65 +
+ .claude/skills/mutator/references/config.md  |   65 +
+ .claude/skills/mutator/references/plugins.md |   86 +
+ .claude/skills/mutator/references/reports.md |   51 +
+ .claude/skills/mutator/references/runners.md |   54 +
+ .gitignore                                   |   27 +
+ README.md                                    |   17 +
+ docs/spec.md                                 |  207 ++
+ eslint.config.js                             |   22 +
+ index.html                                   |   12 +
+ mutator.config.json                          |    1 +
+ package-lock.json                            | 4452 ++++++++++++++++++++++++++
+ package.json                                 |   38 +
+ server/index.d.ts                            |   13 +
+ server/index.js                              |  287 ++
+ src/App.css                                  |  257 ++
+ src/App.tsx                                  |  233 ++
+ src/api.ts                                   |   62 +
+ src/components/DeleteDialog.tsx              |   54 +
+ src/components/Modal.tsx                     |   52 +
+ src/components/TaskFormDialog.tsx            |  163 +
+ src/components/TaskItem.tsx                  |   61 +
+ src/components/TaskMenu.tsx                  |   87 +
+ src/main.tsx                                 |    9 +
+ src/messages.ts                              |   11 +
+ src/taskUtils.ts                             |   81 +
+ src/types.ts                                 |   27 +
+ src/validation.ts                            |   36 +
+ tests/add.test.tsx                           |  437 +++
+ tests/delete.test.tsx                        |  167 +
+ tests/edit.test.tsx                          |  265 ++
+ tests/filter.test.tsx                        |  144 +
+ tests/helpers/app.tsx                        |   56 +
+ tests/helpers/fixtures.ts                    |  104 +
+ tests/helpers/server.ts                      |  120 +
+ tests/helpers/timers.ts                      |   11 +
+ tests/list.test.tsx                          |  138 +
+ tests/loading.test.tsx                       |  238 ++
+ tests/menu.test.tsx                          |  141 +
+ tests/notices.test.tsx                       |  106 +
+ tests/setup.ts                               |    9 +
+ tests/status.test.tsx                        |  126 +
+ tests/taskUtils.test.ts                      |   81 +
+ tests/validation.test.ts                     |   45 +
+ tsconfig.app.json                            |   25 +
+ tsconfig.json                                |    7 +
+ tsconfig.node.json                           |   24 +
+ vite.config.ts                               |   16 +
+ vitest.config.ts                             |   21 +
+ 51 files changed, 8989 insertions(+)

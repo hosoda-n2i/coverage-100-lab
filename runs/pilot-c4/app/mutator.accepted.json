@@ -1,0 +1,98 @@
+{
+  "119ziz732rq": {
+    "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）",
+    "where": "src/components/TaskMenu.tsx:57:12 current + step -> current - step"
+  },
+  "11ieqx58o5": {
+    "reason": "equivalent: 片方が失敗した ApiResult は data を持たないので、|| にしても後ろの Array.isArray(...data) が false になり、どの応答でも null を返す",
+    "where": "src/api.ts:46:7 tasks.ok && members.ok -> (tasks.ok || members.ok)"
+  },
+  "11n4xa5wotm": {
+    "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）",
+    "where": "src/components/TaskMenu.tsx:56:18 event.key === 'ArrowDown' -> event.key !== 'ArrowDown'"
+  },
+  "13ruu4z9gew": {
+    "reason": "equivalent: 文書から外れた要素の focus() は何もしない（フォーカスできる領域でない）ので、isConnected を確かめなくても結果は同じ",
+    "where": "src/components/Modal.tsx:25:11 opener.isConnected -> true"
+  },
+  "14ejzz6p0fo": {
+    "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）",
+    "where": "src/components/TaskMenu.tsx:56:32 'ArrowDown' -> ''"
+  },
+  "14v0w3rhq67": {
+    "reason": "equivalent: dueDate が null のとき null < 'YYYY-MM-DD' は false（NaN との比較）、null === today も false なので、どの入力でも同じく null を返す",
+    "where": "src/taskUtils.ts:45:33 task.dueDate === null -> false"
+  },
+  "18xfzz7wgaa": {
+    "reason": "equivalent: a.dueDate が null で b.dueDate が文字列のとき、次の比較 null < 'YYYY-MM-DD' が false で 1 を返すので、どの入力でも結果が同じ",
+    "where": "src/taskUtils.ts:64:9 a.dueDate === null -> false"
+  },
+  "1hm1t4iwbk8": {
+    "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ",
+    "where": "src/App.tsx:47:6 [] -> [\"Stryker was here!\"]"
+  },
+  "1n6dirjfsnk": {
+    "reason": "equivalent: loadSeq は取得ごとに違う値であればよく、比べるのは等しいかどうかだけ。減らしても毎回違う値になり、いちばん新しい取得だけが一致する",
+    "where": "src/App.tsx:32:17 ++loadSeq.current -> --loadSeq.current"
+  },
+  "1pqstfueohr": {
+    "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ",
+    "where": "src/App.tsx:112:112 [] -> [\"Stryker was here!\"]"
+  },
+  "1rc1hqrevpi": {
+    "reason": "equivalent: このブロックは a.dueDate !== b.dueDate のときだけ通るので、< と <= の結果は常に同じ",
+    "where": "src/taskUtils.ts:66:12 a.dueDate < b.dueDate -> a.dueDate <= b.dueDate"
+  },
+  "1rgsh3krvno": {
+    "reason": "equivalent: opener は初期化関数だけで決まる useState の値で変わらないので、依存配列が [opener] でも [] でも、アンマウント時に 1 回だけ動く",
+    "where": "src/components/Modal.tsx:27:5 [opener] -> []"
+  },
+  "1rjkmag532e": {
+    "reason": "equivalent: tasks の初期値は表示されない。一覧の表示（view が ready）になるのは setTasks(board.tasks) と同時だけ",
+    "where": "src/App.tsx:18:46 [] -> [\"Stryker was here!\"]"
+  },
+  "1slq6d6ogcp": {
+    "reason": "equivalent: 描画は view が 'loading' か 'error' かだけを見て、それ以外はすべて一覧の表示になるので、'' でも同じ表示になる",
+    "where": "src/App.tsx:38:17 'ready' -> ''"
+  },
+  "1swl4bkh6mb": {
+    "reason": "equivalent: 失敗した ApiResult は data を持たないので、ok を見なくても後ろの Array.isArray(tasks.data) / Array.isArray(members.data) が false になり、どの応答でも null を返す",
+    "where": "src/api.ts:46:7 tasks.ok && members.ok -> true"
+  },
+  "213604xr791": {
+    "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ",
+    "where": "src/App.tsx:113:108 [] -> [\"Stryker was here!\"]"
+  },
+  "28vpq8iyhel": {
+    "reason": "equivalent: assigneeId が null のとき、メンバーの id は文字列なので members.some(m => m.id === null) は false。結果は task.assigneeId（null）になり、元のコードと同じ null になる",
+    "where": "src/components/TaskFormDialog.tsx:38:22 task.assigneeId !== null -> true"
+  },
+  "cqvqqfd8uc": {
+    "reason": "equivalent: useCallback の依存配列を定数の配列に変えても、変わらない値なので関数は作り直されず、動きは同じ",
+    "where": "src/App.tsx:111:58 [] -> [\"Stryker was here!\"]"
+  },
+  "fgkvkikvdq": {
+    "reason": "equivalent: success が null のときにタイマーを置いても、3 秒後に setSuccess(null) で同じ値を入れるだけで React は何もしない。success が変わればタイマーは片付けられる",
+    "where": "src/App.tsx:54:9 success === null -> false"
+  },
+  "m5k5b5ir7r": {
+    "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）",
+    "where": "src/components/TaskMenu.tsx:56:18 event.key === 'ArrowDown' -> true"
+  },
+  "o8zvdz88j6": {
+    "reason": "equivalent: load は依存のない useCallback で常に同じ関数なので、依存配列が [load] でも [] でも effect はマウント時に 1 回だけ動く",
+    "where": "src/App.tsx:51:6 [load] -> []"
+  },
+  "p4py2d3s20": {
+    "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）",
+    "where": "src/components/TaskMenu.tsx:56:50 -1 -> +1"
+  },
+  "wqbw160n6j": {
+    "reason": "equivalent: members の初期値は表示されない。一覧の表示（view が ready）になるのは setMembers(board.members) と同時だけ",
+    "where": "src/App.tsx:19:52 [] -> [\"Stryker was here!\"]"
+  },
+  "yj4zsodm48": {
+    "reason": "equivalent: メニューの項目は常に「編集」「削除」の 2 つで、2 つの中では 1 つ進むのも 1 つ戻るのも同じ項目になる（current が -1 でもどちらも 0）",
+    "where": "src/components/TaskMenu.tsx:56:18 event.key === 'ArrowDown' -> false"
+  }
+}
