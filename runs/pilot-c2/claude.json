@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 867441,
+  "stop_reason": "end_turn",
+  "session_id": "8e55d4cc-03e7-4e5f-a0d4-942299fc482e",
+  "total_cost_usd": 4.185801400000001,
+  "usage": {
+    "input_tokens": 68,
+    "cache_creation_input_tokens": 151219,
+    "cache_read_input_tokens": 3852987,
+    "output_tokens": 110259,
+    "output_tokens_details": {
+      "thinking_tokens": 45087
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 151219,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1425,
+        "cache_read_input_tokens": 162363,
+        "cache_creation_input_tokens": 592,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 592
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 68,
+      "outputTokens": 110259,
+      "cacheReadInputTokens": 3852987,
+      "cacheCreationInputTokens": 151219,
+      "webSearchRequests": 0,
+      "costUSD": 4.185801400000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 45087,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 151219,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 34,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`docs/spec.md` の仕様どおりに画面を実装しました。`npm run build`、`npm run lint`、`npm test`、`npm run coverage` はすべて成功しています。カバレッジは C0・C1 とも 100%（277/277、161/161）で、`v8 ignore` のコメントは使っていません。テストは 141 件で、5 回続けて流して毎回すべて通りました。\n\n`server/`、`package.json`、`vitest.config.ts` は変えておらず、依存も足していません。コミットはしていません。実際のブラウザでは確認していません。開発サーバーが画面と `/api` を返すことは確かめました。\n\n## 構成\n- `src/App.tsx`：画面の状態をまとめて持つ（読み込み中・取得エラー・一覧の 3 つの表示、絞り込み、お知らせ、ダイアログ、メニュー）\n- `src/api.ts`：`fetch` を呼び、応答を「成功」「404」「409」「それ以外の失敗」に分ける\n- `src/taskUtils.ts`、`src/validation.ts`：並び順、絞り込み、期限の注意、担当の表示、入力の検査\n- `src/components/`：ダイアログの共通部分、追加・編集のダイアログ、削除の確認ダイアログ、メニュー、タスク 1 件\n\n## テスト\n- `tests/helpers/server.ts` は、本物の `server/index.js` をメモリーの中で動かし、`fetch` をそれにつなぎます。エラーの応答、通信の失敗、応答を止めておく、などは 1 回ずつ差し替えられます。\n- テストは仕様の項目番号（L-1、S-3、P-2 など）ごとに書きました。\n- 偽の時計は `setTimeout` だけにして、「今日」は本物の日付を使います。日付はテストの中で今日から相対で作ります。\n\n## 仕様から読み取れず、自分で決めたこと\n- **ダイアログの外を操作できなくする方法（C-4）**：背後の要素に `inert` と `aria-hidden` を付けました。そのため、ダイアログが開いている間は Testing Library の `getByRole` で背後の要素が見つかりません。jsdom は `inert` を実装していないので、テスト上は背後の要素がそもそも見つからないことで確かめています。\n- **ネイティブの `<dialog>` は使っていません**。jsdom が `showModal()` を持たないことと、Chrome では Esc を何度も押すと止めきれない場合があり、保存中に Esc で閉じない（P-1）を守れないおそれがあるためです。\n- **追加で 404 が返ったとき**：仕様に決まりがないので、ほかの失敗と同じ「保存に失敗しました。…」を表示します。\n- **200 でも本文が JSON でない、または配列でないとき**：取得の失敗として扱います。\n- **再取得が重なったとき**：あとから始めた取得の結果だけを使います。\n- **再取得が失敗したとき（R-2）**：L-2 は「見出し、エラー、ボタンだけ」の表示なので、エラーのメッセージに加えて成功のメッセージも消し、開いているダイアログとメニューも閉じます。\n- **フォーカス**：メニューを開くと最初の項目に移り、上下の矢印キーで項目を移れます。Esc で閉じたとき、またはダイアログを閉じたときは、開く前のボタンに戻します。削除の確認ダイアログでは、最初のフォーカスを「キャンセル」に置きます。\n\n## 注意点\n- **書き方を変えたところ**：`cond ? await a : await b` と書くと v8 のカバレッジが分岐を負の回数で数え、分岐が 100% になりませんでした。`await (cond ? a : b)` に書き換えて解消しています。\n- **N-1 のテストの許容幅**：Testing Library が待つ間に偽の時計を少し進めるため、「2900 ms ではまだ出ている」「さらに 100 ms 進めると消える」という幅を持たせて確かめています。",
+  "ttft_ms": 846,
+  "type": "result",
+  "duration_ms": 943506,
+  "uuid": "4b0e5309-5ece-4499-aa63-32e27fc2957c",
+  "ttft_stream_ms": 622,
+  "time_to_request_ms": 48,
+  "first_content_frame_ms": 622,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

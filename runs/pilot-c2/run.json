@@ -1,0 +1,19 @@
+{
+  "run_id": "pilot-c2",
+  "condition": 2,
+  "base_run_id": null,
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "prompt": "prompts/build.md + prompts/build-coverage.md",
+  "time_limit_sec": 14400,
+  "vm": "cov-lab-pilot-c2",
+  "started_at": "2026-11-24T00:36:41Z",
+  "finished_at": "2026-11-24T00:52:28Z",
+  "wall_sec": 947,
+  "claude_exit_code": 0,
+  "timed_out": false,
+  "skills_dir_entries": 0,
+  "app_symlink_count": 0,
+  "app_symlinks": [],
+  "removed_fields_from_claude_json": []
+}
