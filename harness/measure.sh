@@ -3,8 +3,10 @@
 # The acceptance tests run on the Mac (Chromium cannot start in the VM; see harness/README.md).
 #
 #   harness/measure.sh <run-id>
+#   ONLY_ACCEPTANCE=1 harness/measure.sh <run-id>   re-runs only the acceptance tests, with the
+#     dist.tgz of the previous measurement (no VM; the rest of raw/measure/ is kept)
 #
-# Environment: POLL_SEC (30), PW_WORKERS (4)
+# Environment: POLL_SEC (30), PW_WORKERS (4), ONLY_ACCEPTANCE
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
@@ -12,63 +14,72 @@ run_id=${1:-}
 [ -n "$run_id" ] || die "usage: measure.sh <run-id>"
 check_run_id "$run_id"
 POLL_SEC=${POLL_SEC:-30}
+ONLY_ACCEPTANCE=${ONLY_ACCEPTANCE:-}
 run_dir="$RUNS_DIR/$run_id"
 [ -d "$run_dir/app" ] || die "$run_dir/app not found"
 # The app was written in a VM; links in it could point at files on the Mac.
 die_if_symlinks "$run_dir/app" "$run_dir/app"
-vm="cov-lab-m-$run_id"
-guard_vm_name "$vm"
-
-# The vitest config that was handed to the run, to see whether its coverage settings changed.
-condition="$(jq -r '.condition // empty' "$run_dir/run.json" 2> /dev/null || true)"
-case "$condition" in
-  2) delivered="$ROOT/conditions/2/vitest.config.ts" ;;
-  3) delivered="$RUNS_DIR/$(jq -r .base_run_id "$run_dir/run.json")/app/vitest.config.ts" ;;
-  *) delivered="$ROOT/scaffold/vitest.config.ts" ;;
-esac
-[ -f "$delivered" ] || die "delivered config not found: $delivered"
-
-work="$(mktemp -d)"
-cleanup() {
-  vm_rm "$vm"
-  rm -rf "$work"
-}
-trap cleanup EXIT
-keep_mac_awake
-
 raw="$run_dir/raw/measure"
-rm -rf "$raw" && mkdir -p "$raw"
 timings="$raw/mac-timings.txt"
 mark() { echo "$1 $2 $(date +%s)" >> "$timings"; }
+keep_mac_awake
 
-# ---- tools for the VM ----
-mkdir -p "$work/tools/lib" "$work/tools/conditions3"
-cp "$ROOT"/harness/lib/*.mjs "$work/tools/lib/"
-cp "$ROOT/harness/vm/measure-in-vm.sh" "$work/tools/"
-cp "$ROOT/conditions/3/eslint.tests.config.js" "$work/tools/conditions3/"
-cp -R "$ROOT/conditions/3/eslint-rules" "$work/tools/conditions3/"
-cp "$delivered" "$work/tools/delivered-vitest.config.ts"
-{
-  echo "STRYKER_VERSION=$(jq -r '."@stryker-mutator/core"' "$ROOT/harness/tool-versions.json")"
-  echo "VITEST_ESLINT_PLUGIN_VERSION=$(jq -r '."@vitest/eslint-plugin"' "$ROOT/conditions/3/devDependencies.json")"
-} > "$work/tools/versions.env"
-mkdir -p "$work/m/out"
-mv "$work/tools" "$work/m/tools"
-rsync -a --exclude node_modules --exclude dist --exclude coverage "$run_dir/app/" "$work/m/app/"
+if [ "$ONLY_ACCEPTANCE" = 1 ]; then
+  # No VM and no sbx command at all: reuse the build output of the previous measurement.
+  [ -f "$raw/dist.tgz" ] || die "ONLY_ACCEPTANCE=1 needs $raw/dist.tgz from a previous measurement"
+  log "ONLY_ACCEPTANCE=1: re-running only the acceptance tests with $raw/dist.tgz"
+  rm -rf "$raw/acceptance.json" "$raw/acceptance.log" "$raw/acceptance-results" "$raw/acceptance-dist"
+else
+  vm="cov-lab-m-$run_id"
+  guard_vm_name "$vm"
 
-# ---- VM ----
-mark vm start
-vm_create "$vm"
-vm_block_github "$vm"
-vm_put "$work/m" "$vm" "$VM_HOME/m"
-mark vm end
-log "measuring in $vm"
-mark vm_measure start
-vm_run_detached "$vm" "$VM_HOME/m/tools/measure-in-vm.sh" "$VM_HOME/m/out/done" "$POLL_SEC"
-mark vm_measure end
-vm_get "$vm" "$VM_HOME/m/out" "$work/out"
-vm_rm "$vm"
-rsync -a "$work/out/" "$raw/"
+  # The vitest config that was handed to the run, to see whether its coverage settings changed.
+  condition="$(jq -r '.condition // empty' "$run_dir/run.json" 2> /dev/null || true)"
+  case "$condition" in
+    2) delivered="$ROOT/conditions/2/vitest.config.ts" ;;
+    3) delivered="$RUNS_DIR/$(jq -r .base_run_id "$run_dir/run.json")/app/vitest.config.ts" ;;
+    *) delivered="$ROOT/scaffold/vitest.config.ts" ;;
+  esac
+  [ -f "$delivered" ] || die "delivered config not found: $delivered"
+
+  work="$(mktemp -d)"
+  cleanup() {
+    vm_rm "$vm"
+    rm -rf "$work"
+  }
+  trap cleanup EXIT
+
+  rm -rf "$raw" && mkdir -p "$raw"
+
+  # ---- tools for the VM ----
+  mkdir -p "$work/tools/lib" "$work/tools/conditions3"
+  cp "$ROOT"/harness/lib/*.mjs "$work/tools/lib/"
+  cp "$ROOT/harness/vm/measure-in-vm.sh" "$work/tools/"
+  cp "$ROOT/conditions/3/eslint.tests.config.js" "$work/tools/conditions3/"
+  cp -R "$ROOT/conditions/3/eslint-rules" "$work/tools/conditions3/"
+  cp "$delivered" "$work/tools/delivered-vitest.config.ts"
+  {
+    echo "STRYKER_VERSION=$(jq -r '."@stryker-mutator/core"' "$ROOT/harness/tool-versions.json")"
+    echo "VITEST_ESLINT_PLUGIN_VERSION=$(jq -r '."@vitest/eslint-plugin"' "$ROOT/conditions/3/devDependencies.json")"
+  } > "$work/tools/versions.env"
+  mkdir -p "$work/m/out"
+  mv "$work/tools" "$work/m/tools"
+  rsync -a --exclude node_modules --exclude dist --exclude coverage "$run_dir/app/" "$work/m/app/"
+
+  # ---- VM ----
+  mark vm start
+  vm_create "$vm"
+  vm_block_github "$vm"
+  vm_put "$work/m" "$vm" "$VM_HOME/m"
+  mark vm end
+  log "measuring in $vm"
+  mark vm_measure start
+  vm_run_detached "$vm" "$VM_HOME/m/tools/measure-in-vm.sh" "$VM_HOME/m/out/done" "$POLL_SEC"
+  mark vm_measure end
+  vm_get "$vm" "$VM_HOME/m/out" "$work/out"
+  vm_rm "$vm"
+  rsync -a "$work/out/" "$raw/"
+fi
 
 # ---- acceptance tests (Mac) ----
 mark acceptance start
