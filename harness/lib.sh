@@ -157,18 +157,21 @@ claude_run_status() {
   esac
 }
 
-# The commit of the scripts and tests in use, as a JSON string (null when git cannot tell).
+# The commit of the scripts and tests in use, as a JSON string (null when git cannot tell):
+# the last commit that changed anything outside runs/ and report/, so that commits that only
+# add results do not change the value.
 harness_commit_json() {
   local c
-  c="$(git -C "$ROOT" rev-parse HEAD 2> /dev/null || true)"
+  c="$(git -C "$ROOT" log -1 --format=%H -- . ':(exclude)runs' ':(exclude)report' 2> /dev/null || true)"
   if [[ "$c" =~ ^[0-9a-f]{40,64}$ ]]; then printf '"%s"\n' "$c"; else echo null; fi
 }
 
-# true when the repository has uncommitted changes (untracked files included) outside runs/,
-# false when it has none, null when git cannot tell.
+# true when the repository has uncommitted changes (untracked files included) outside runs/
+# and report/, false when it has none, null when git cannot tell.
 harness_dirty_json() {
   local s
-  s="$(git -C "$ROOT" status --porcelain -- . ':(exclude)runs' 2> /dev/null)" || { echo null; return; }
+  s="$(git -C "$ROOT" status --porcelain -- . ':(exclude)runs' ':(exclude)report' 2> /dev/null)" \
+    || { echo null; return; }
   if [ -n "$s" ]; then echo true; else echo false; fi
 }
 
