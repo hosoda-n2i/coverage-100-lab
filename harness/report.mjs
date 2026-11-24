@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { criteriaIds, subjectOf } from './lib/subject.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const runsDir = path.join(root, 'runs')
@@ -14,13 +15,13 @@ const runs = (existsSync(runsDir) ? readdirSync(runsDir) : [])
     // The judging passes put together by harness/judge.sh (none yet: the columns stay empty).
     const summary = path.join(runsDir, id, 'judge', 'summary.json')
     m.judge = existsSync(summary) ? JSON.parse(readFileSync(summary, 'utf8')) : null
+    // The subject version (older metrics.json have none: take it from the run's spec), and the
+    // number of acceptance criteria in that version's spec.
+    m.subject_version ??= subjectOf(path.join(runsDir, id))
+    m.criteria_total = m.subject_version ? criteriaIds(m.subject_version).length : null
     return m
   })
   .sort((a, b) => String(a.condition).localeCompare(String(b.condition)) || a.run_id.localeCompare(b.run_id))
-
-// The number of acceptance criteria in the spec (the same count as harness/lib/metrics.mjs).
-const specText = readFileSync(path.join(root, 'spec', 'task-board.md'), 'utf8')
-const criteriaTotal = [...specText.matchAll(/^- ([A-Z]-\d+)：/gm)].length
 
 const fmt = (v, digits = 1) => {
   if (v === null || v === undefined) return '-'
@@ -37,6 +38,7 @@ const yesNo = (v) => (v === true ? 'あり' : v === false ? 'なし' : null)
 const columns = [
   ['条件', (m) => m.condition],
   ['実行 ID', (m) => m.run_id],
+  ['題材の版', (m) => m.subject_version],
   ['所要時間（分）', (m) => minutes(m.claude?.duration_ms)],
   ['ターン数', (m) => m.claude?.num_turns],
   ['入力トークン', (m) => tokens(m, 'input')],
@@ -65,7 +67,8 @@ const columns = [
   ['時間切れのミュータント', (m) => m.mutation?.counts?.Timeout],
   ['1 つも落とさないテスト', (m) => m.mutation?.tests_killing_none?.count],
   ['1 つも実行しないテスト', (m) => m.mutation?.tests_covering_none?.count],
-  [`答え合わせ（${criteriaTotal} 件中）`, (m) => m.acceptance?.criteria_passed],
+  ['答え合わせ（合格した条件）', (m) => m.acceptance?.criteria_passed],
+  ['受け入れ条件の数', (m) => m.criteria_total],
   ['判定の回数', judged((j) => j.judges?.length)],
   ['名前と中身が合わない（全部の回）', judged((j) => j.name_mismatch?.all?.count)],
   ['名前と中身が合わない（どれかの回）', judged((j) => j.name_mismatch?.any?.count)],
@@ -83,16 +86,19 @@ for (const m of runs) lines.push(`| ${columns.map(([, f]) => fmt(f(m))).join(' |
 
 // Mean per condition for the numeric columns.
 lines.push('', '## 条件ごとの平均', '')
-const numeric = columns.slice(2).filter(([, f]) => runs.some((m) => typeof f(m) === 'number'))
-lines.push(`| 条件 | 回数 | ${numeric.map(([h]) => h).join(' | ')} |`)
-lines.push(`| --- | --- | ${numeric.map(() => '---').join(' | ')} |`)
-for (const cond of [...new Set(runs.map((m) => m.condition))]) {
-  const group = runs.filter((m) => m.condition === cond)
+const numeric = columns.slice(3).filter(([, f]) => runs.some((m) => typeof f(m) === 'number'))
+// Grouped by condition and subject version: the versions have different criteria.
+lines.push(`| 条件 | 題材の版 | 回数 | ${numeric.map(([h]) => h).join(' | ')} |`)
+lines.push(`| --- | --- | --- | ${numeric.map(() => '---').join(' | ')} |`)
+const groupKey = (m) => `${m.condition}\u0000${m.subject_version}`
+for (const key of [...new Set(runs.map(groupKey))]) {
+  const group = runs.filter((m) => groupKey(m) === key)
+  const [cond, version] = [group[0].condition, group[0].subject_version]
   const cells = numeric.map(([, f]) => {
     const values = group.map(f).filter((v) => typeof v === 'number')
     return values.length ? fmt(values.reduce((a, b) => a + b, 0) / values.length) : '-'
   })
-  lines.push(`| ${fmt(cond)} | ${group.length} | ${cells.join(' | ')} |`)
+  lines.push(`| ${fmt(cond)} | ${fmt(version)} | ${group.length} | ${cells.join(' | ')} |`)
 }
 lines.push('')
 

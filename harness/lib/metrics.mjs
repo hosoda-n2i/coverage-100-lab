@@ -2,10 +2,9 @@
 //   node metrics.mjs <run-dir>   -> metrics JSON on stdout
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { criteriaIds, subjectOf } from './subject.mjs'
 
 const runDir = path.resolve(process.argv[2])
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const raw = path.join(runDir, 'raw', 'measure')
 
 const readJson = (p) => {
@@ -193,8 +192,9 @@ if (mut) {
 }
 
 // ---- acceptance ----
-const specText = readFileSync(path.join(root, 'spec', 'task-board.md'), 'utf8')
-const ids = [...specText.matchAll(/^- ([A-Z]-\d+)：/gm)].map((m) => m[1])
+// The criteria of the subject version the run was given (measure.sh stops when there is none).
+const subjectVersion = subjectOf(runDir)
+const ids = subjectVersion ? criteriaIds(subjectVersion) : []
 const acc = readJson(path.join(raw, 'acceptance.json'))
 const specs = []
 const walk = (suite, file) => {
@@ -240,6 +240,7 @@ for (const [k, v] of Object.entries(macSteps)) {
 const metrics = {
   run_id: run.run_id ?? path.basename(runDir),
   condition: run.condition ?? null,
+  subject_version: subjectVersion,
   base_run_id: run.base_run_id ?? null,
   claude,
   install: { mode: readText(path.join(raw, 'install_mode')) },

@@ -26,6 +26,11 @@ run_dir="$RUNS_DIR/$run_id"
 [ -d "$run_dir/app" ] || die "$run_dir/app not found"
 # The app was written in a VM; links in it could point at files on the Mac.
 die_if_symlinks "$run_dir/app" "$run_dir/app"
+# The subject version the run was given (its app/docs/spec.md), which picks the acceptance tests.
+subject="$(node "$ROOT/harness/lib/subject.mjs" "$run_dir")" \
+  || die "app/docs/spec.md of $run_id is neither version of the spec; cannot pick the acceptance tests"
+test_dir="$(node "$ROOT/harness/lib/subject.mjs" --test-dir "$subject")"
+log "subject $subject: acceptance tests in acceptance/${test_dir#./}"
 raw="$run_dir/raw/measure"
 timings="$raw/mac-timings.txt"
 mark() { echo "$1 $2 $(date +%s)" >> "$timings"; }
@@ -101,7 +106,7 @@ if [ -f "$raw/dist.tgz" ]; then
   mkdir -p "$raw/acceptance-dist" && tar -xzf "$raw/dist.tgz" -C "$raw/acceptance-dist"
   die_if_symlinks "$raw/acceptance-dist" "the build output (dist.tgz)"
   log "running the acceptance tests"
-  (cd "$acc" && APP_DIST="$raw/acceptance-dist/dist" PW_JSON_OUTPUT="$raw/acceptance.json" \
+  (cd "$acc" && APP_DIST="$raw/acceptance-dist/dist" PW_JSON_OUTPUT="$raw/acceptance.json" PW_TEST_DIR="$test_dir" \
     npx playwright test --output "$raw/acceptance-results" > "$raw/acceptance.log" 2>&1) || true
 else
   log "build failed: every acceptance criterion counts as failed"
