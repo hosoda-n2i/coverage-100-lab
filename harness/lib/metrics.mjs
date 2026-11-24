@@ -126,6 +126,29 @@ if (lint) {
   }
 }
 
+// ---- tests that call expect no times at run time (expect.requireAssertions) ----
+// Unlike vitest/expect-expect, expect calls inside helper functions count.
+const NO_ASSERTION = 'expected any number of assertion, but got none'
+const assertionRun = readJson(path.join(raw, 'assertions.json'))
+let noAssertionTests = null
+if (assertionRun && Array.isArray(assertionRun.testResults)) {
+  const tests = []
+  let otherFailures = 0
+  for (const file of assertionRun.testResults) {
+    // File paths in the report are VM paths; keep them relative to the app.
+    const rel = String(file.name ?? '').replace(/^.*?\/m\/app\//, '')
+    for (const t of file.assertionResults ?? []) {
+      if (t.status !== 'failed') continue
+      if ((t.failureMessages ?? []).some((m) => String(m).includes(NO_ASSERTION))) {
+        tests.push({ file: rel, name: t.fullName ?? t.title })
+      } else {
+        otherFailures += 1
+      }
+    }
+  }
+  noAssertionTests = { count: tests.length, tests, other_failures: otherFailures }
+}
+
 // ---- mutation testing ----
 // STRYKER_TIMEOUT_MS used for this measurement (null: not set, Stryker's default).
 const timeoutText = readText(path.join(raw, 'stryker_timeout_ms'))
@@ -221,6 +244,8 @@ const metrics = {
   ignores,
   coverage_config: coverageConfig,
   lint_rules: lintRules,
+  // Tests that called expect no times at run time; lint_rules keeps the vitest/expect-expect count.
+  no_assertion_tests: noAssertionTests,
   mutation,
   acceptance,
   timings_sec,

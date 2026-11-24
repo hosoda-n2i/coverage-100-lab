@@ -78,6 +78,24 @@ export default config
 EOT
 MEASURE_COVERAGE_DIR="$OUT/coverage-asis" step coverage_asis npx vitest run --config vitest.measure.config.ts
 
+# ---- tests that call expect no times at run time ----
+# A wrapper config, like the coverage one, adds expect.requireAssertions: a test that calls no
+# expect (also not in a helper) fails with "expected any number of assertion, but got none".
+cat > "$APP/vitest.measure-assertions.config.ts" <<EOT
+import base from './$CONFIG'
+
+const loaded = typeof base === 'function' ? await base({ command: 'serve', mode: 'test' }) : await base
+const config = { ...loaded }
+config.test = {
+  ...(loaded.test ?? {}),
+  expect: { ...(loaded.test?.expect ?? {}), requireAssertions: true },
+  coverage: { ...(loaded.test?.coverage ?? {}), enabled: false },
+}
+export default config
+EOT
+step assertions npx vitest run --config vitest.measure-assertions.config.ts --reporter=json --outputFile="$OUT/assertions.json"
+rm -f "$APP/vitest.measure-assertions.config.ts"
+
 # ---- test linter rules (all conditions) ----
 sed "s#'./eslint-rules/expect-uses-value.js'#'./.measure-eslint-rules/expect-uses-value.js'#" \
   "$T/conditions3/eslint.tests.config.js" > "$APP/eslint.measure.config.js"

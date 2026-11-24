@@ -45,6 +45,7 @@ const columns = [
   ['ignore の数', (m) => m.ignores?.count],
   ['カバレッジ設定の変更', (m) => yesNo(m.coverage_config?.coverage_settings_changed)],
   ['expect のないテスト', (m) => m.lint_rules?.counts?.['vitest/expect-expect']],
+  ['expect を呼ばないテスト（実行時）', (m) => m.no_assertion_tests?.count],
   ['条件しだいの expect', (m) => m.lint_rules?.counts?.['vitest/no-conditional-in-test']],
   ['定数だけの expect', (m) => m.lint_rules?.counts?.['local/expect-uses-value']],
   ['検出率・全体（%）', (m) => m.mutation?.score_total_pct],
