@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { createTask, updateTask, type MutationResult } from './api'
 import { hasErrors, localToday, memberLabel, validateForm, type FormErrors } from './logic'
 import type { Member, Task } from './types'
@@ -31,7 +31,8 @@ export function TaskFormDialog({ task, members, onClose, onSaved, onNotFound }: 
   const [errors, setErrors] = useState<FormErrors>({})
   const [saveFailed, setSaveFailed] = useState(false)
   const [saving, setSaving] = useState(false)
-  const dialogRef = useModalDialog(saving, onClose)
+  const titleRef = useRef<HTMLInputElement>(null)
+  const dialogRef = useModalDialog(saving, onClose, titleRef)
   const hasUnknownAssignee = task !== null && initialAssignee(task, members) === UNKNOWN_ASSIGNEE
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -75,6 +76,7 @@ export function TaskFormDialog({ task, members, onClose, onSaved, onNotFound }: 
           <label htmlFor={`${id}-title`}>タイトル</label>
           <input
             id={`${id}-title`}
+            ref={titleRef}
             type="text"
             value={title}
             disabled={saving}

@@ -17,3 +17,5 @@ export interface Member {
 }
 
 export type StatusFilter = 'all' | TaskStatus
+
+export type SortKey = 'due' | 'created' | 'title'

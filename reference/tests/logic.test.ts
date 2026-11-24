@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   assigneeLabel,
-  dueWarning,
+  canChangeStatus,
+  daysBetween,
+  dueNotes,
   filterTasks,
   formatDueDate,
   localToday,
+  readViewSettings,
   sortTasks,
   validateForm,
+  writeViewSettings,
 } from '../src/logic'
 import type { Member, Task } from '../src/types'
 
@@ -39,6 +43,33 @@ describe('sortTasks', () => {
     ]
     expect(sortTasks(tasks).map((t) => t.id)).toEqual(['c', 'd', 'b', 'e', 'a'])
   })
+
+  it('作成の新しい順に並べ、作成日時が同じなら id の小さい順にする', () => {
+    const tasks = [
+      task({ id: 'b', createdAt: '2026-01-02T00:00:00.000Z' }),
+      task({ id: 'c', createdAt: '2026-01-03T00:00:00.000Z' }),
+      task({ id: 'a', createdAt: '2026-01-02T00:00:00.000Z' }),
+    ]
+    expect(sortTasks(tasks, 'created').map((t) => t.id)).toEqual(['c', 'a', 'b'])
+  })
+
+  it('タイトル順は小文字にした文字列の小さい順で、同じなら作成日時の新しい順にする', () => {
+    const tasks = [
+      task({ id: 'a', title: 'beta', createdAt: '2026-01-01T00:00:00.000Z' }),
+      task({ id: 'b', title: 'Alpha', createdAt: '2026-01-01T00:00:00.000Z' }),
+      task({ id: 'c', title: 'BETA', createdAt: '2026-01-02T00:00:00.000Z' }),
+    ]
+    expect(sortTasks(tasks, 'title').map((t) => t.id)).toEqual(['b', 'c', 'a'])
+  })
+})
+
+describe('canChangeStatus', () => {
+  it('サーバーが認める 4 つの変更だけを認める', () => {
+    expect(canChangeStatus('todo', 'doing')).toBe(true)
+    expect(canChangeStatus('doing', 'todo')).toBe(true)
+    expect(canChangeStatus('todo', 'done')).toBe(false)
+    expect(canChangeStatus('done', 'done')).toBe(false)
+  })
 })
 
 describe('filterTasks', () => {
@@ -64,12 +95,28 @@ describe('formatDueDate', () => {
   })
 })
 
-describe('dueWarning', () => {
-  it('完了でないタスクの期限が今日より前なら期限切れ、今日なら今日まで、完了なら出さない', () => {
-    expect(dueWarning(task({ dueDate: '2026-03-09' }), '2026-03-10')).toBe('期限切れ')
-    expect(dueWarning(task({ dueDate: '2026-03-10' }), '2026-03-10')).toBe('今日まで')
-    expect(dueWarning(task({ dueDate: '2026-03-11' }), '2026-03-10')).toBeNull()
-    expect(dueWarning(task({ dueDate: '2026-03-09', status: 'done' }), '2026-03-10')).toBeNull()
+describe('daysBetween', () => {
+  it('月と年をまたいで暦の日数を数える', () => {
+    expect(daysBetween('2027-02-27', '2027-03-01')).toBe(2)
+    expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1)
+    expect(daysBetween('2028-03-01', '2028-02-28')).toBe(-2)
+  })
+})
+
+describe('dueNotes', () => {
+  const today = '2026-03-10'
+
+  it('期限切れと超過の日数、今日まで、7 日後までの残りの日数を返す', () => {
+    expect(dueNotes(task({ dueDate: '2026-03-09' }), today)).toEqual(['期限切れ', '1 日超過'])
+    expect(dueNotes(task({ dueDate: '2026-03-10' }), today)).toEqual(['今日まで'])
+    expect(dueNotes(task({ dueDate: '2026-03-11' }), today)).toEqual(['あと 1 日'])
+    expect(dueNotes(task({ dueDate: '2026-03-17' }), today)).toEqual(['あと 7 日'])
+  })
+
+  it('8 日後以降、期限なし、完了のタスクには何も返さない', () => {
+    expect(dueNotes(task({ dueDate: '2026-03-18' }), today)).toEqual([])
+    expect(dueNotes(task({ dueDate: null }), today)).toEqual([])
+    expect(dueNotes(task({ dueDate: '2026-03-09', status: 'done' }), today)).toEqual([])
   })
 })
 
@@ -108,5 +155,24 @@ describe('validateForm', () => {
 
   it('今日の日付をローカルの日付で返す', () => {
     expect(localToday(new Date(2026, 2, 10, 0, 30))).toBe('2026-03-10')
+  })
+})
+
+describe('readViewSettings と writeViewSettings', () => {
+  it('知らない値は初期値にし、同じ名前が複数あれば最初の値を使う', () => {
+    expect(readViewSettings('?status=doing&status=todo&q=%20a&sort=title')).toEqual({
+      status: 'doing',
+      keyword: ' a',
+      sort: 'title',
+    })
+    expect(readViewSettings('?status=all&sort=due')).toEqual({ status: 'all', keyword: '', sort: 'due' })
+  })
+
+  it('初期値のパラメータは付けず、ほかのパラメータは残す', () => {
+    expect(writeViewSettings('?x=1&status=done', { status: 'all', keyword: '', sort: 'due' })).toBe('?x=1')
+    expect(writeViewSettings('', { status: 'todo', keyword: 'a b', sort: 'created' })).toBe(
+      '?status=todo&q=a+b&sort=created',
+    )
+    expect(writeViewSettings('?status=todo', { status: 'all', keyword: '', sort: 'due' })).toBe('')
   })
 })

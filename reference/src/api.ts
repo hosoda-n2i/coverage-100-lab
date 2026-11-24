@@ -61,3 +61,7 @@ export function changeTaskStatus(id: string, status: TaskStatus): Promise<Mutati
 export function deleteTask(id: string): Promise<MutationResult<void>> {
   return send<void>('DELETE', `/api/tasks/${encodeURIComponent(id)}`, 204, undefined, false)
 }
+
+export function restoreTask(id: string): Promise<MutationResult<Task>> {
+  return send<Task>('POST', `/api/tasks/${encodeURIComponent(id)}/restore`, 200)
+}
