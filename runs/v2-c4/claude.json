@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 611565,
+  "stop_reason": "end_turn",
+  "session_id": "161dac2f-f99b-46f6-ba37-fc29247543a5",
+  "total_cost_usd": 4.837483199999998,
+  "usage": {
+    "input_tokens": 136,
+    "cache_creation_input_tokens": 191790,
+    "cache_read_input_tokens": 10176696,
+    "output_tokens": 63364,
+    "output_tokens_details": {
+      "thinking_tokens": 33397
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 191790,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1473,
+        "cache_read_input_tokens": 202402,
+        "cache_creation_input_tokens": 1124,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1124
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 136,
+      "outputTokens": 63364,
+      "cacheReadInputTokens": 10176696,
+      "cacheCreationInputTokens": 191790,
+      "webSearchRequests": 0,
+      "costUSD": 4.837483199999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 33397,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 191790,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 74,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "作業は終わり、`npm run build`、`npm run lint`、`npm test`、`npm run coverage` の 4 つとも成功しています。テストは 129 件すべて通り、C0・C1 は 100% のままです。\n\n## 結果\n\n最後はキャッシュを消してプロジェクト全体を走らせ直しました。スコアは 92.9% から 99.5% に上がり、始めに見つかった未検出の 81 件は次のように片付きました。\n\n- **検出できるようにした：39 件**。テストを足すか、既存のテストを強めました。\n- **同値として記録した：36 件**。それぞれ理由を付けて `mutator.accepted.json` に入れてあります。主なものは、effect の依存配列が定数のもの、フォーカスの行き先が既定の「タスクを追加」と同じになる `{ kind: 'add' }` → `{}`、`'failed'` かどうかしか見ない戻り値の `'ok'` → `''` です。\n- **残した：6 件**。確信がないので記録していません。\n  - 4 件は、タスクの id がちょうど `Stryker was here!` のときだけ違いが出るものです。その文字列を id にしたテストは書きませんでした。\n  - 1 件は並び順の比較関数（`tasks.ts:43`）です。Node と Chrome の並べ替えでは違いが出ませんが、ほかのブラウザのエンジンでは出ることがあります。\n  - 1 件はお知らせがないときに空の `div` が出るだけのもので、テストにするとマークアップの形を固定することになります。\n\n始めの 81 件の残り 1 件は、下の実装の修正でコードが変わって消えました。代わりにできた同じ形のミュータントは、上の 36 件に数えています。\n\n## 直した実装（仕様との食い違い）\n\n`src/query.ts` の `parseFilters` が、URL の `?sort=constructor`、`?sort=toString`、`?sort=__proto__` などを知らない値として扱っていませんでした。並び順にオブジェクトのプロパティ（関数など）が入り、並び順のセレクトと一覧の並びが壊れ、URL も書き換わっていました。仕様の Q-4 は、知らない値なら初期値にすると決めています。`status` と同じく、許す値の配列に含まれるかどうかで決めるように直し、テストも足しました。\n\n## 足したテスト\n\n- `tests/main.test.tsx` を新しく作りました。`#root` に画面が描かれることを確かめます。\n- 既存のファイルに足したのは次のとおりです。\n  - API が本文を送るときだけ Content-Type を付けること、通信に失敗したときの戻り値\n  - URL のクエリの細かい扱い\n  - 一括の削除中は一括の操作と選択を押せないこと（B-7）、失敗が 404 だけ・409 だけでも再取得すること（B-9）\n  - 再取得が失敗したあと「再読み込み」をしても、前のお知らせ・ダイアログ・メニューが戻らないこと（R-2）\n  - メニューの外をクリックしたとき、クリックした要素のフォーカスを奪わないこと\n  - 入力欄の `aria-invalid` と `aria-describedby`\n  - フォームの既定の送信をしないこと\n  - ダイアログを閉じたら `inert` が外れること\n\n## 気づいたこと\n\n既定の並列数で全体を走らせると、同値のミュータントがときどき「検出」と出ました。手でミュータントを入れても、キャッシュを消して走らせ直しても再現しなかったので、計測と並列の負荷で `waitFor` などの待ちが間に合わなかったための誤検出と判断しました。そのため上の数は、並列数を 3 に下げた実行の結果です。CI で mutator を回すなら、並列数を下げるか、待ち時間を長くした mutator 用の設定を使うのが安全です。\n\n`server/`、`vitest.config.ts`、`mutator.config.json`、`dependencies` は変えていません。コミットはしていません。詳しくは `MUTATION.md` に書きました。",
+  "ttft_ms": 1023,
+  "type": "result",
+  "duration_ms": 1952700,
+  "uuid": "31bcdb62-5fa6-4d18-8e4d-80c53cc2e49b",
+  "ttft_stream_ms": 722,
+  "time_to_request_ms": 50,
+  "first_content_frame_ms": 722,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

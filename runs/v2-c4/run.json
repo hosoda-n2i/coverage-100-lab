@@ -1,0 +1,21 @@
+{
+  "run_id": "v2-c4",
+  "condition": 4,
+  "base_run_id": "v2-c2",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "prompt": "prompts/mutation.md",
+  "time_limit_sec": 14400,
+  "vm": "cov-lab-v2-c4",
+  "started_at": "2026-11-24T14:13:31Z",
+  "finished_at": "2026-11-24T14:46:07Z",
+  "wall_sec": 1956,
+  "claude_exit_code": 0,
+  "timed_out": false,
+  "skills_dir_entries": 0,
+  "app_symlink_count": 0,
+  "app_symlinks": [],
+  "removed_fields_from_claude_json": [],
+  "harness_commit": "a7812be3b5adc1ca58e349c084a58522eed2a65c",
+  "harness_dirty": false
+}

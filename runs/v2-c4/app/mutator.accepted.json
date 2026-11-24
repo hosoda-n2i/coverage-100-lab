@@ -1,0 +1,146 @@
+{
+  "11i6bsqnx3r": {
+    "reason": "equivalent: useCallback の依存配列が定数 1 つの配列なので [] と同じく、load は最初に作ったものから変わらない",
+    "where": "src/App.tsx:109:6 [] -> [\"Stryker was here!\"]"
+  },
+  "170duu41z6o": {
+    "reason": "equivalent: TaskFormDialog は onSave の結果を 'failed' かどうかだけで見る。'ok'・'closed' を '' にしても 'failed' ではないので動きは同じ",
+    "where": "src/App.tsx:198:12 'ok' -> ''"
+  },
+  "17om56zc4t8": {
+    "reason": "equivalent: 依存配列が定数 1 つの配列なので [] と同じく、effect はマウントのときの 1 回だけ",
+    "where": "src/components/Modal.tsx:54:6 [] -> [\"Stryker was here!\"]"
+  },
+  "1anb9mvac4x": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:424:88 { kind: 'add' } -> {}"
+  },
+  "1g2pk58fdfm": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:197:25 'add' -> ''"
+  },
+  "1ixdfdu3vza": {
+    "reason": "equivalent: 依存配列が定数 1 つの配列なので [] と同じく、effect はマウントのときの 1 回だけ",
+    "where": "src/components/TaskMenu.tsx:35:6 [] -> [\"Stryker was here!\"]"
+  },
+  "1j48u0t2mrj": {
+    "reason": "equivalent: initialFocusRef は useRef の同じオブジェクトで、ダイアログが開いている間は変わらない。依存配列が [] でも effect はマウントのときの 1 回だけ",
+    "where": "src/components/Modal.tsx:49:6 [initialFocusRef] -> []"
+  },
+  "1lum7583hzh": {
+    "reason": "equivalent: decodeURIComponent が投げるのは名前に不正な % 列があるときだけで、その名前は status・q・sort のどれとも一致しない。raw を返しても undefined を返しても KEYS.find は undefined になる",
+    "where": "src/query.ts:13:11 { return raw } -> {}"
+  },
+  "1p791g8smj6": {
+    "reason": "equivalent: ConfirmDialog は onConfirm の結果を 'failed' かどうかだけで見る。'ok' を '' にしても 'failed' ではないので動きは同じ",
+    "where": "src/App.tsx:249:12 'ok' -> ''"
+  },
+  "1pa5b18xd29": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:225:74 'add' -> ''"
+  },
+  "1q6f6nyg7tb": {
+    "reason": "equivalent: history.replaceState の第 2 引数（title）はブラウザが使わない。URL と state は同じ",
+    "where": "src/query.ts:71:55 '' -> 'Stryker was here!'"
+  },
+  "1r6rq1ty3oe": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:211:25 'add' -> ''"
+  },
+  "1umof3f96n9": {
+    "reason": "equivalent: sort が無いときの既定値は '' でも別の文字列でも SORT_VALUES に含まれないので、どちらも 'due' になる",
+    "where": "src/query.ts:22:38 '' -> 'Stryker was here!'"
+  },
+  "1x5a4nvu84e": {
+    "reason": "equivalent: load は依存のない useCallback で、常に同じ関数。依存配列が [load] でも [] でも effect はマウントのときだけ走る（2 回目は started で止まる）",
+    "where": "src/App.tsx:115:6 [load] -> []"
+  },
+  "1zwijd6ab2b": {
+    "reason": "equivalent: JSON.stringify(undefined) は undefined を返すので、body が undefined のときに条件を外しても送る本文は同じ undefined",
+    "where": "src/api.ts:12:13 body === undefined -> false"
+  },
+  "20eq8sexy0f": {
+    "reason": "equivalent: ConfirmDialog は onConfirm の結果を 'failed' かどうかだけで見る。'ok' を '' にしても 'failed' ではないので動きは同じ",
+    "where": "src/App.tsx:226:14 'ok' -> ''"
+  },
+  "214cskln8hk": {
+    "reason": "equivalent: TaskFormDialog は onSave の結果を 'failed' かどうかだけで見る。'ok'・'closed' を '' にしても 'failed' ではないので動きは同じ",
+    "where": "src/App.tsx:213:12 'closed' -> ''"
+  },
+  "22m3si6iei0": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:247:17 { kind: 'add' } -> {}"
+  },
+  "25ssl2pbqih": {
+    "reason": "equivalent: reduce はどの action でも新しいオブジェクトを返すので、pruneSelection が state をそのまま返しても {...state, selected} を返しても中身は同じ。filters などの参照も変わらず、効果の再実行も起きない",
+    "where": "src/state.ts:32:10 selected.length === state.selected.length -> false"
+  },
+  "268nq3d9eao": {
+    "reason": "equivalent: ConfirmDialog は onConfirm の結果を 'failed' かどうかだけで見る。'ok' を '' にしても 'failed' ではないので動きは同じ",
+    "where": "src/App.tsx:232:12 'ok' -> ''"
+  },
+  "28hvycjzob4": {
+    "reason": "equivalent: TaskFormDialog は onSave の結果を 'failed' かどうかだけで見る。'ok'・'closed' を '' にしても 'failed' ではないので動きは同じ",
+    "where": "src/App.tsx:207:14 'ok' -> ''"
+  },
+  "2cj2cl3rm1i": {
+    "reason": "equivalent: 外したボタンを delete する代わりに null を入れても、使う側は get の結果を ?? で「タスクを追加」に落とすので undefined と null は同じ扱い。closeMenu は表示中のタスクにしか呼ばれない",
+    "where": "src/App.tsx:132:9 el -> true"
+  },
+  "2en435iwj8q": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:424:96 'add' -> ''"
+  },
+  "2euxkhbt7g1": {
+    "reason": "equivalent: status が無いときの既定値は '' でも別の文字列でも STATUS_VALUES に含まれないので、どちらも 'all' になる",
+    "where": "src/query.ts:21:42 '' -> 'Stryker was here!'"
+  },
+  "4mfi73dh28": {
+    "reason": "equivalent: App は phase を 'loading' と 'error' とだけ比べ、それ以外はすべて一覧の画面を描く。'ready' と '' で表示は同じ",
+    "where": "src/state.ts:42:33 'ready' -> ''"
+  },
+  "4u6nc4nxz8": {
+    "reason": "equivalent: useCallback の依存配列が定数 1 つの配列なので [] と同じく、registerMenuButton は変わらない",
+    "where": "src/App.tsx:134:6 [] -> [\"Stryker was here!\"]"
+  },
+  "7qeir5jw1p": {
+    "reason": "equivalent: onSave が 'ok' か 'closed' を返すときは、親が返す前に setDialog(null) でダイアログを閉じている。setSaving(false)・setFailed(true) は外れるダイアログの state を変えるだけで、画面には出ない",
+    "where": "src/components/TaskFormDialog.tsx:65:9 result === 'failed' -> true"
+  },
+  "87h3qz5kvo": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:211:17 { kind: 'add' } -> {}"
+  },
+  "9dvhtjoi79": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:230:17 { kind: 'add' } -> {}"
+  },
+  "axg17zt31u": {
+    "reason": "equivalent: 読み込み中（phase loading）と L-2 の表示では members を描かず、一覧を描く前に必ず loaded で取得したメンバーに置き換わる",
+    "where": "src/state.ts:25:50 [] -> [\"Stryker was here!\"]"
+  },
+  "b1gku8qrkh": {
+    "reason": "equivalent: kind が 'add' のとき target.id は undefined で、menuButtons.get(undefined) は undefined なので ?? で「タスクを追加」になる。'bulkDelete' は次の行で上書きする。元の動きと同じ",
+    "where": "src/App.tsx:83:9 target.kind === 'menu' -> true"
+  },
+  "jzc6npgqc6": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:197:17 { kind: 'add' } -> {}"
+  },
+  "l53fxm3o8k": {
+    "reason": "equivalent: ダイアログの入力欄とボタンは、保存中・削除中にすべて同時に押せなくなり、それ以外はすべて押せる。全部が disabled のときは focus fixup でフォーカスが body に移り（index -1）、どちらの版も Tab を preventDefault する。disabled の要素への focus() は何もしないので、結果は同じ",
+    "where": "src/components/Modal.tsx:23:19 Array.from(ref.current!.querySelectorAll<HTMLElement>(FOCUS… -> Array.from(ref.current!.querySelectorAll<HTMLElement>(FOCUS…"
+  },
+  "l9uws3t81j": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:247:25 'add' -> ''"
+  },
+  "oe8weuojow": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:225:66 { kind: 'add' } -> {}"
+  },
+  "ovxpvfp2qv": {
+    "reason": "equivalent: フォーカスの effect は kind が 'menu' と 'bulkDelete' のときだけ戻す先を変え、それ以外は「タスクを追加」にする。{ kind: 'add' } を {} や { kind: '' } にしても行き先は同じ「タスクを追加」",
+    "where": "src/App.tsx:230:25 'add' -> ''"
+  }
+}
