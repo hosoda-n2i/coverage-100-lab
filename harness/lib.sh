@@ -116,3 +116,20 @@ vm_skills_entries() {
 skills_dir_is_empty() {
   [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -eq 0 ]
 }
+
+# Prints the symbolic links under a directory (one path per line), for files that came from a VM.
+list_symlinks() {
+  find "$1" -type l
+}
+
+# Stops when a directory that came from a VM contains symbolic links: on the Mac they could
+# point at files outside the directory.
+die_if_symlinks() {
+  local dir=$1 what=$2 links
+  links="$(list_symlinks "$dir")"
+  if [ -n "$links" ]; then
+    log "symbolic links in $what:"
+    printf '%s\n' "$links" >&2
+    die "$what contains symbolic links; stopped"
+  fi
+}

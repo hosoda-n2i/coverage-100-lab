@@ -7,7 +7,7 @@
 //   `now` (ISO string) fixes the clock used for createdAt; each new task gets +1 ms.
 
 import { createReadStream } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { lstat, realpath, stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -26,6 +26,7 @@ if (!values.dist) {
   process.exit(2)
 }
 const distDir = path.resolve(values.dist)
+const realDistDir = await realpath(distDir)
 const { createApiHandler } = await import(pathToFileURL(path.resolve(values.server)).href)
 
 const TYPES = {
@@ -62,23 +63,51 @@ async function readJson(req) {
   return text ? JSON.parse(text) : {}
 }
 
+function inside(dir, p) {
+  return p === dir || p.startsWith(dir + path.sep)
+}
+
+// The real path of a file in dist/, or null when it is missing or resolves outside dist/
+// (dist/ is built in a VM and may contain symbolic links).
+async function realFileInDist(p) {
+  try {
+    let real = await realpath(p)
+    if (!inside(realDistDir, real)) return null
+    if ((await stat(real)).isDirectory()) {
+      real = await realpath(path.join(real, 'index.html'))
+      if (!inside(realDistDir, real)) return null
+    }
+    return (await stat(real)).isFile() ? real : null
+  } catch {
+    return null
+  }
+}
+
 async function serveStatic(req, res, pathname) {
-  let file = path.join(distDir, decodeURIComponent(pathname))
-  if (!file.startsWith(distDir)) {
+  const requested = path.join(distDir, decodeURIComponent(pathname))
+  if (!inside(distDir, requested)) {
     res.statusCode = 403
     return res.end()
   }
-  try {
-    const s = await stat(file)
-    if (s.isDirectory()) file = path.join(file, 'index.html')
-    await stat(file)
-  } catch {
+  let file = await realFileInDist(requested)
+  if (file === null) {
     // Single page app: unknown paths without an extension get index.html.
-    if (path.extname(pathname) !== '') {
+    // A path that exists but resolves outside dist/ is a 404 as well.
+    let exists = true
+    try {
+      await lstat(requested)
+    } catch {
+      exists = false
+    }
+    if (exists || path.extname(pathname) !== '') {
       res.statusCode = 404
       return res.end('not found')
     }
-    file = path.join(distDir, 'index.html')
+    file = await realFileInDist(path.join(distDir, 'index.html'))
+    if (file === null) {
+      res.statusCode = 404
+      return res.end('not found')
+    }
   }
   res.statusCode = 200
   res.setHeader('Content-Type', TYPES[path.extname(file)] ?? 'application/octet-stream')

@@ -1,7 +1,8 @@
 // Scans runs/<run-id>/ (except raw/) for things that must not be published.
 //   node check-publishable.mjs <run-dir> <private-words-file>
-// Prints "<file>:<line>: <kind>: <text>" per finding. Exit 1 when anything is found.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+// Prints "<file>:<line>: <kind>: <text>" per finding ("<file>: symlink: -> <target>" for a
+// symbolic link, which is reported and never followed). Exit 1 when anything is found.
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 const [runDir, wordsFile] = process.argv.slice(2)
@@ -36,17 +37,20 @@ if (wordsFile && existsSync(wordsFile)) {
   console.error('note: no .private-words file; the private word check is skipped')
 }
 
+const findings = []
+
+// Regular files under d. Symbolic links are not followed (lstat); each one is a finding.
 function* files(d, top) {
   for (const name of readdirSync(d)) {
     const p = path.join(d, name)
     if (top && name === 'raw') continue
-    const s = statSync(p)
-    if (s.isDirectory()) yield* files(p, false)
+    const s = lstatSync(p)
+    if (s.isSymbolicLink()) findings.push(`${path.relative(runDir, p)}: symlink: -> ${readlinkSync(p)}`)
+    else if (s.isDirectory()) yield* files(p, false)
     else if (s.isFile()) yield p
   }
 }
 
-const findings = []
 let scanned = 0
 for (const file of files(runDir, true)) {
   scanned += 1

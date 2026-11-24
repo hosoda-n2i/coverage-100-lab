@@ -14,6 +14,8 @@ check_run_id "$run_id"
 POLL_SEC=${POLL_SEC:-30}
 run_dir="$RUNS_DIR/$run_id"
 [ -d "$run_dir/app" ] || die "$run_dir/app not found"
+# The app was written in a VM; links in it could point at files on the Mac.
+die_if_symlinks "$run_dir/app" "$run_dir/app"
 vm="cov-lab-m-$run_id"
 guard_vm_name "$vm"
 
@@ -75,6 +77,7 @@ if [ -f "$raw/dist.tgz" ]; then
   [ -d "$acc/node_modules" ] || (cd "$acc" && npm ci > /dev/null)
   (cd "$acc" && npx playwright install chromium > /dev/null)
   mkdir -p "$raw/acceptance-dist" && tar -xzf "$raw/dist.tgz" -C "$raw/acceptance-dist"
+  die_if_symlinks "$raw/acceptance-dist" "the build output (dist.tgz)"
   log "running the acceptance tests"
   (cd "$acc" && APP_DIST="$raw/acceptance-dist/dist" PW_JSON_OUTPUT="$raw/acceptance.json" \
     npx playwright test --output "$raw/acceptance-results" > "$raw/acceptance.log" 2>&1) || true

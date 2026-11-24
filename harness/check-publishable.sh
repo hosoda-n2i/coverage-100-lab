@@ -2,7 +2,8 @@
 # Checks runs/<run-id>/ (except raw/) before committing it: e-mail addresses (other than
 # example domains and noreply@anthropic.com), /Users/ and /home/<name> paths (other than
 # /home/agent), organizationUuid / accountUuid / userEmail, and the words in .private-words
-# (one per line, case-insensitive; skipped when the file does not exist). Exit 1 on a finding.
+# (one per line, case-insensitive; skipped when the file does not exist), and symbolic links
+# (reported, never followed). Exit 1 on a finding.
 #
 #   harness/check-publishable.sh <run-id>
 #

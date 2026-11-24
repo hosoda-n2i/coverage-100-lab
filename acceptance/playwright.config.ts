@@ -19,6 +19,11 @@ export default defineConfig({
     // "Today" is the browser's local date. Tests pick clock times in this zone.
     timezoneId: 'Asia/Tokyo',
     trace: 'off',
+    // The app under test was built in a VM. Keep the browser off the network: every request
+    // goes to a proxy that nothing listens on (port 9, discard), except the loopback server.
+    proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1,localhost,[::1]' },
+    // WebRTC can send UDP outside the proxy; allow only proxied UDP (that is, none).
+    launchOptions: { args: ['--force-webrtc-ip-handling-policy=disable_non_proxied_udp'] },
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
 })
