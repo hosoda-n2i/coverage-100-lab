@@ -159,3 +159,14 @@ jq -n \
     removed_fields_from_claude_json: $removed_fields}' \
   > "$out/run.json"
 log "done: $out"
+
+# A run where Claude failed (not a time-out) must not go on to be measured.
+status="$(claude_run_status "$exit_code")"
+if [ "$status" != 0 ]; then
+  log "ERROR: claude exited with $exit_code; the output is in $out but this run is a failure"
+  if [ -f "$out/claude.json" ]; then
+    # The first 200 characters of the result, with control characters replaced.
+    jq -r '(.result // "") | tostring | .[0:200] | gsub("[[:cntrl:]]"; " ")' "$out/claude.json" >&2 || true
+  fi
+  exit "$status"
+fi

@@ -147,3 +147,12 @@ vm_int_or_null() {
     echo null
   fi
 }
+
+# Exit status for run.sh from Claude's exit code: 0 when Claude finished (0) or hit the time
+# limit (124, 137; those runs are measured too), 3 otherwise (including a missing code).
+claude_run_status() {
+  case "$1" in
+    0 | 124 | 137) echo 0 ;;
+    *) echo 3 ;;
+  esac
+}
