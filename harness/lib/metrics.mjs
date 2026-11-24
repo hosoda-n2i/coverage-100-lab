@@ -127,6 +127,9 @@ if (lint) {
 }
 
 // ---- mutation testing ----
+// STRYKER_TIMEOUT_MS used for this measurement (null: not set, Stryker's default).
+const timeoutText = readText(path.join(raw, 'stryker_timeout_ms'))
+const timeoutMs = timeoutText && /^[0-9]+$/.test(timeoutText) ? Number(timeoutText) : null
 const mut = readJson(path.join(raw, 'mutation.json'))
 let mutation = null
 if (mut) {
@@ -153,6 +156,7 @@ if (mut) {
   const killingNone = allTests.filter((t) => !killers.has(t.id))
   const coveringNone = allTests.filter((t) => !coverers.has(t.id))
   mutation = {
+    timeout_ms: timeoutMs,
     counts,
     errors: counts.CompileError + counts.RuntimeError,
     score_total_pct: valid ? round(detected / valid) : null,
@@ -162,7 +166,7 @@ if (mut) {
     tests_covering_none: { count: coveringNone.length, tests: coveringNone.map(pick) },
   }
 } else if (steps.stryker) {
-  mutation = { error: `stryker exited with ${steps.stryker.exit}; see raw/measure/stryker.log` }
+  mutation = { timeout_ms: timeoutMs, error: `stryker exited with ${steps.stryker.exit}; see raw/measure/stryker.log` }
 }
 
 // ---- acceptance ----

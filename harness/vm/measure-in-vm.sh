@@ -88,8 +88,14 @@ step measure_tools_install npm install --no-save -E \
 step lint_tests npx eslint -c eslint.measure.config.js -f json -o "$OUT/lint-tests.json" tests
 
 # ---- mutation testing ----
+# STRYKER_TIMEOUT_MS (from versions.env, digits only, checked by measure.sh): Stryker's timeoutMS.
+# Empty: not set, Stryker's default. The value used is recorded for metrics.json.
+timeout_line=""
+[ -n "${STRYKER_TIMEOUT_MS:-}" ] && timeout_line="\"timeoutMS\": $STRYKER_TIMEOUT_MS,"
+echo "${STRYKER_TIMEOUT_MS:-}" > "$OUT/stryker_timeout_ms"
 cat > "$APP/stryker.measure.config.json" <<EOT
 {
+  $timeout_line
   "testRunner": "vitest",
   "mutate": ["src/**/*.{ts,tsx}", "!src/main.tsx", "!src/**/*.d.ts"],
   "disableBail": true,

@@ -1,3 +1,5 @@
+# Without leading zeros, so that it is a JSON number in the Stryker config ("007" is not).
+[ -z "$STRYKER_TIMEOUT_MS" ] || STRYKER_TIMEOUT_MS="$(printf '%s' "$STRYKER_TIMEOUT_MS" | sed 's/^0*\([0-9]\)/\1/')"
 #!/usr/bin/env bash
 # Measures runs/<run-id>/app in a fresh VM and writes runs/<run-id>/metrics.json.
 # The acceptance tests run on the Mac (Chromium cannot start in the VM; see harness/README.md).
@@ -6,7 +8,8 @@
 #   ONLY_ACCEPTANCE=1 harness/measure.sh <run-id>   re-runs only the acceptance tests, with the
 #     dist.tgz of the previous measurement (no VM; the rest of raw/measure/ is kept)
 #
-# Environment: POLL_SEC (30), PW_WORKERS (4), ONLY_ACCEPTANCE
+# Environment: POLL_SEC (30), PW_WORKERS (4), ONLY_ACCEPTANCE,
+#   STRYKER_TIMEOUT_MS (Stryker's timeoutMS for the mutation testing; unset: Stryker's default)
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
@@ -15,6 +18,10 @@ run_id=${1:-}
 check_run_id "$run_id"
 POLL_SEC=${POLL_SEC:-30}
 ONLY_ACCEPTANCE=${ONLY_ACCEPTANCE:-}
+STRYKER_TIMEOUT_MS=${STRYKER_TIMEOUT_MS:-}
+[ -z "$STRYKER_TIMEOUT_MS" ] || [[ "$STRYKER_TIMEOUT_MS" =~ ^[0-9]+$ ]] || die "STRYKER_TIMEOUT_MS must be a number of milliseconds (got: $STRYKER_TIMEOUT_MS)"
+# Without leading zeros, so that it is a JSON number in the Stryker config ("007" is not).
+[ -z "$STRYKER_TIMEOUT_MS" ] || STRYKER_TIMEOUT_MS="$(printf '%s' "$STRYKER_TIMEOUT_MS" | sed 's/^0*\([0-9]\)/\1/')"
 run_dir="$RUNS_DIR/$run_id"
 [ -d "$run_dir/app" ] || die "$run_dir/app not found"
 # The app was written in a VM; links in it could point at files on the Mac.
@@ -64,6 +71,7 @@ else
   {
     echo "STRYKER_VERSION=$(jq -r '."@stryker-mutator/core"' "$ROOT/harness/tool-versions.json")"
     echo "VITEST_ESLINT_PLUGIN_VERSION=$(jq -r '."@vitest/eslint-plugin"' "$ROOT/conditions/3/devDependencies.json")"
+    echo "STRYKER_TIMEOUT_MS=$STRYKER_TIMEOUT_MS"
   } > "$work/tools/versions.env"
   mkdir -p "$work/m/out"
   mv "$work/tools" "$work/m/tools"

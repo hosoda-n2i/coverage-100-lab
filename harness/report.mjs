@@ -49,6 +49,7 @@ const columns = [
   ['定数だけの expect', (m) => m.lint_rules?.counts?.['local/expect-uses-value']],
   ['検出率・全体（%）', (m) => m.mutation?.score_total_pct],
   ['検出率・実行範囲（%）', (m) => m.mutation?.score_covered_pct],
+  ['時間切れのミュータント', (m) => m.mutation?.counts?.Timeout],
   ['1 つも落とさないテスト', (m) => m.mutation?.tests_killing_none?.count],
   ['1 つも実行しないテスト', (m) => m.mutation?.tests_covering_none?.count],
   ['答え合わせ（66 件中）', (m) => m.acceptance?.criteria_passed],

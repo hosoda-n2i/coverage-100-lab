@@ -24,6 +24,8 @@ VM `cov-lab-m-<実行 ID>` の中で依存のインストール、ビルド、�
 
 答え合わせ用テストだけをやり直すときは、`ONLY_ACCEPTANCE=1 harness/measure.sh c1-01` とする。VM は作らず、前の計測で取り出したビルド結果を使う。
 
+ミューテーションテストの 1 回あたりの制限時間は、`STRYKER_TIMEOUT_MS=600000 harness/measure.sh c1-01` のように変えられる。
+
 ## 結果の一覧
 
 ```sh
