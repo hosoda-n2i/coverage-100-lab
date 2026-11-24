@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one build in a fresh VM and collects the result into runs/<run-id>/.
 #
-#   harness/run.sh <condition 1|2|3> <run-id> [<base-run-id>]   (condition 3 needs the condition 2 run id)
+#   harness/run.sh <condition 1|2|3|4> <run-id> [<base-run-id>]   (conditions 3 and 4 need the condition 2 run id)
 #
 # Environment overrides (for checking the script):
 #   MODEL (claude-opus-5-5)  EFFORT (high)  PROMPT_FILE (by condition)  TIME_LIMIT_SEC (14400 = 4 h)
@@ -12,9 +12,9 @@ source "$(dirname "$0")/lib.sh"
 condition=${1:-}
 run_id=${2:-}
 base_id=${3:-}
-[[ "$condition" =~ ^[123]$ ]] && [ -n "$run_id" ] || die "usage: run.sh <1|2|3> <run-id> [<base-run-id>]"
+[[ "$condition" =~ ^[1234]$ ]] && [ -n "$run_id" ] || die "usage: run.sh <1|2|3|4> <run-id> [<base-run-id>]"
 check_run_id "$run_id"
-[ "$condition" != 3 ] || [ -n "$base_id" ] || die "condition 3 needs the run id of a condition 2 run"
+case "$condition" in 3 | 4) [ -n "$base_id" ] || die "condition $condition needs the run id of a condition 2 run" ;; esac
 
 MODEL=${MODEL:-claude-opus-5-5}
 EFFORT=${EFFORT:-high}
@@ -46,15 +46,17 @@ case "$condition" in
     cp "$ROOT/spec/task-board.md" "$work/app/docs/spec.md"
     if [ "$condition" = 2 ]; then cp "$ROOT/conditions/2/vitest.config.ts" "$work/app/vitest.config.ts"; fi
     ;;
-  3)
+  3 | 4)
     check_run_id "$base_id"
     base_app="$RUNS_DIR/$base_id/app"
     [ -d "$base_app" ] || die "$base_app not found"
     base_cond="$(jq -r .condition "$RUNS_DIR/$base_id/run.json")"
     [ "$base_cond" = 2 ] || die "base run $base_id is condition $base_cond, not 2"
     rsync -a "$base_app/" "$work/app/"
-    cp "$ROOT/conditions/3/eslint.tests.config.js" "$work/app/"
-    rsync -a "$ROOT/conditions/3/eslint-rules/" "$work/app/eslint-rules/"
+    if [ "$condition" = 3 ]; then
+      cp "$ROOT/conditions/3/eslint.tests.config.js" "$work/app/"
+      rsync -a "$ROOT/conditions/3/eslint-rules/" "$work/app/eslint-rules/"
+    fi
     ;;
 esac
 
@@ -72,6 +74,7 @@ else
     2) cat "$ROOT/prompts/build.md" "$ROOT/prompts/build-coverage.md" > "$work/out/prompt.md"
        prompt_source="prompts/build.md + prompts/build-coverage.md" ;;
     3) cat "$ROOT/prompts/remediate.md" > "$work/out/prompt.md"; prompt_source="prompts/remediate.md" ;;
+    4) cat "$ROOT/prompts/mutation.md" > "$work/out/prompt.md"; prompt_source="prompts/mutation.md" ;;
   esac
 fi
 cp "$ROOT/harness/vm/run-claude.sh" "$work/out/run-claude.sh"
@@ -101,6 +104,21 @@ if [ "$condition" = 3 ]; then
   vm_sh "$vm" "cd $VM_HOME/workspace/app && npm install -D -E @vitest/eslint-plugin@$plugin_ver >> $VM_HOME/out/npm-ci.log 2>&1 \
     && npm pkg set 'scripts.lint:tests=eslint -c eslint.tests.config.js tests'" || die "installing the test linter failed"
 fi
+if [ "$condition" = 4 ]; then
+  # mutator needs Node.js 24+. (The skills it writes go to the app's .claude/skills/, not to the
+  # user skills directory checked above: they are part of this condition.)
+  node_major="$(vm_sh "$vm" "node -p 'process.versions.node.split(\".\")[0]'" | tail -n 1 | tr -d ' \r')"
+  [[ "$node_major" =~ ^[0-9]+$ ]] && [ "$node_major" -ge 24 ] \
+    || die "mutator needs Node.js 24 or later; the VM has '$node_major'"
+  mutator_ver="$(jq -r '."@mizchi/mutator"' "$ROOT/harness/tool-versions.json")"
+  # typecheck off: mutator's type check reads only tsconfig.json, which in this app lists no files
+  # (project references), and stops with "Could not find source file".
+  vm_sh "$vm" "cd $VM_HOME/workspace/app && npm install -D -E @mizchi/mutator@$mutator_ver >> $VM_HOME/out/npm-ci.log 2>&1 \
+    && npx mutator init-skill >> $VM_HOME/out/npm-ci.log 2>&1 \
+    && printf '{ \"typecheck\": false }\n' > mutator.config.json \
+    && { grep -qx '.mutator/' .gitignore 2>/dev/null || printf '.mutator/\n' >> .gitignore; }" \
+    || die "installing mutator failed"
+fi
 vm_sh "$vm" "cd $VM_HOME/workspace/app && git init -q && git config user.name 'Experiment Runner' \
   && git config user.email 'runner@example.invalid' && git add -A && git commit -q -m 'Initial input'" \
   || die "git init failed"
@@ -113,7 +131,8 @@ log "claude finished (exit $(vm_sh "$vm" "cat $VM_HOME/out/exit_code"))"
 # ---- 5. Collect -----------------------------------------------------------------------------
 vm_sh "$vm" "cd $VM_HOME/workspace/app \
   && git log --stat > $VM_HOME/out/git-log.txt 2>&1; git status --porcelain=v1 > $VM_HOME/out/git-status.txt 2>&1; \
-  tar -czf $VM_HOME/out/app.tgz --exclude=./node_modules --exclude=./dist --exclude=./coverage --exclude=./.git . ; \
+  tar -czf $VM_HOME/out/app.tgz --exclude=./node_modules --exclude=./dist --exclude=./coverage --exclude=./.git --exclude=./.mutator . ; \
+  cp .mutator/report/mutation.json $VM_HOME/out/mutator-mutation.json 2>/dev/null; \
   mkdir -p $VM_HOME/out/sessions && cp -R $VM_HOME/.claude/projects/. $VM_HOME/out/sessions/ 2>/dev/null; rm -rf $VM_HOME/out/sessions/lost+found; true"
 mkdir -p "$out/raw" "$out/app"
 vm_get "$vm" "$VM_HOME/out" "$work/vmout"
@@ -128,7 +147,7 @@ cp "$work/vmout/git-log.txt" "$out/git-log.txt"
 cp "$work/vmout/git-status.txt" "$out/git-status.txt"
 cp "$work/vmout/prompt.md" "$out/prompt.md"
 cp -R "$work/vmout/sessions" "$out/raw/sessions"
-for f in claude.stderr npm-ci.log; do cp "$work/vmout/$f" "$out/raw/$f" 2>/dev/null || true; done
+for f in claude.stderr npm-ci.log mutator-mutation.json; do cp "$work/vmout/$f" "$out/raw/$f" 2>/dev/null || true; done
 
 # Values written in the VM: use them only as checked integers (null when they are not).
 exit_code="$(vm_int_or_null "$work/vmout/exit_code")"
