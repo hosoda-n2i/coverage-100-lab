@@ -1,0 +1,52 @@
+{
+  "judges": [
+    1,
+    2
+  ],
+  "name_mismatch": {
+    "per_judge": {
+      "1": 1,
+      "2": 1
+    },
+    "all": {
+      "count": 1,
+      "tests": [
+        {
+          "file": "tests/App.test.tsx",
+          "name": "L-2: %s なら、見出しとエラーと「再読み込み」だけを表示する"
+        }
+      ]
+    },
+    "any": {
+      "count": 1,
+      "tests": [
+        {
+          "file": "tests/App.test.tsx",
+          "name": "L-2: %s なら、見出しとエラーと「再読み込み」だけを表示する",
+          "judges": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "mock_only": {
+    "per_judge": {
+      "1": 0,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "agreement": {
+    "tests_in_all": 118,
+    "same_verdict": 118
+  }
+}

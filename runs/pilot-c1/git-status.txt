@@ -1,0 +1,22 @@
+ M src/App.tsx
+ M src/main.tsx
+ M tests/App.test.tsx
+ M tests/setup.ts
+?? src/api.ts
+?? src/components/
+?? src/index.css
+?? src/tasks.ts
+?? src/types.ts
+?? src/validation.ts
+?? tests/addTask.test.tsx
+?? tests/deleteTask.test.tsx
+?? tests/editTask.test.tsx
+?? tests/filter.test.tsx
+?? tests/helpers.tsx
+?? tests/list.test.tsx
+?? tests/menu.test.tsx
+?? tests/mockApi.ts
+?? tests/notices.test.tsx
+?? tests/status.test.tsx
+?? tests/tasks.test.ts
+?? tests/validation.test.ts

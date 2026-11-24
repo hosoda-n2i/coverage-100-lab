@@ -1,0 +1,314 @@
+:root {
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #f6f8fa;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button.primary {
+  border-color: #1f6feb;
+  background: #1f6feb;
+  color: #fff;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #1a5fd0;
+}
+
+button.danger {
+  border-color: #cf222e;
+  background: #cf222e;
+  color: #fff;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #b31d28;
+}
+
+input,
+select,
+textarea {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #1f6feb;
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.task-count {
+  margin: 0 0 0 auto;
+  color: #57606a;
+}
+
+.notices {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.notices:empty {
+  display: none;
+}
+
+.notice {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+}
+
+.notice-success {
+  border: 1px solid #4ac26b;
+  background: #dafbe1;
+}
+
+.notice-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #ff8182;
+  background: #ffebe9;
+}
+
+.notice-error p {
+  margin: 0;
+}
+
+.load-error {
+  color: #cf222e;
+}
+
+.empty {
+  padding: 2rem;
+  border: 1px dashed #d0d7de;
+  border-radius: 6px;
+  text-align: center;
+  color: #57606a;
+}
+
+.task-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.3rem 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.task-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.task-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  flex: none;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.status-todo {
+  background: #eaeef2;
+}
+
+.status-doing {
+  background: #ddf4ff;
+  color: #0550ae;
+}
+
+.status-done {
+  background: #dafbe1;
+  color: #116329;
+}
+
+.task-meta {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 0.9rem;
+  color: #57606a;
+}
+
+.due-warning {
+  font-weight: 600;
+  color: #9a6700;
+}
+
+.due-warning.overdue {
+  color: #cf222e;
+}
+
+.task-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.menu-container {
+  position: relative;
+}
+
+.menu-button {
+  padding: 0.3rem 0.6rem;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 8rem;
+  padding: 0.3rem;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.menu [role='menuitem'] {
+  border: none;
+  text-align: left;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 40%);
+}
+
+.modal {
+  width: min(32rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1.2rem 1.4rem;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 25%);
+}
+
+.modal h2 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field [aria-invalid='true'] {
+  border-color: #cf222e;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #cf222e;
+}
+
+.dialog-error {
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  background: #ffebe9;
+  color: #82071e;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 852679,
+  "stop_reason": "end_turn",
+  "session_id": "d552de6f-a9c4-4963-a273-2ef2e768b56a",
+  "total_cost_usd": 3.8889027999999994,
+  "usage": {
+    "input_tokens": 54,
+    "cache_creation_input_tokens": 147315,
+    "cache_read_input_tokens": 2845934,
+    "output_tokens": 107049,
+    "output_tokens_details": {
+      "thinking_tokens": 44154
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 147315,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1467,
+        "cache_read_input_tokens": 158374,
+        "cache_creation_input_tokens": 677,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 677
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 54,
+      "outputTokens": 107049,
+      "cacheReadInputTokens": 2845934,
+      "cacheCreationInputTokens": 147315,
+      "webSearchRequests": 0,
+      "costUSD": 3.8889027999999994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 44154,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 147315,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "`docs/spec.md` どおりの画面を `src/` に実装し、テストを `tests/` に書きました。`npm run build`、`npm run lint`、`npm test` の 3 つとも成功し、テストは 135 件すべて通っています。`server/` と `package.json` は変えておらず、依存も足していません。コミットはしていません。\n\n確認はすべてテスト（jsdom）で行いました。ブラウザで実際に開いての確認はしていません。\n\n## 作ったもの\n- **`src/App.tsx`**：読み込み、絞り込み、状態の変更、追加・編集・削除、お知らせ、再取得をまとめる画面本体です。\n- **`src/components/`**：タスク 1 件とメニュー、追加・編集のダイアログ、削除の確認ダイアログ、ダイアログの共通部品です。\n- **`src/api.ts`、`src/tasks.ts`、`src/validation.ts`**：API 呼び出し、並び順・絞り込み・表示文言、入力の検査です。\n- **`src/index.css`**：見た目の調整です。\n\n## テスト\n- テスト用の補助 `tests/mockApi.ts` は、`fetch` を差し替えて本物の `server/index.js` のハンドラーに渡します。状態の変更の規則や 404・409 は実際のサーバーの動きで確かめています。1 回ごとに 500 や通信の失敗に差し替えたり、応答を止めて「保存中...」などの途中の表示を確かめたりもできます。\n- 受け入れ条件はほぼすべてテストで確かめています（L、F、S、M、A、V、P、C、E、D、N、R の各項目）。並び順や絞り込み、入力の検査は単体テストもあります。\n- 実装をわざと壊して、テストが失敗することも確かめました。その中で、ダイアログの外を操作できないこと（C-4）のテストが不具合を見逃していたので直しました。\n\n## 自分で決めたこと\n- **C-4（ダイアログの外を操作できない）**：外側に `inert` を付けています。ただしテストで使う jsdom は `inert` を実装していないので、外側の各操作の処理でも「ダイアログが開いていたら何もしない」と確かめています。\n- **M-2（メニューの外のクリック）**：`mousedown` と `click` のどちらでも閉じます。閉じたあと、クリックした要素の操作もそのまま行います。\n- **「担当者」の選択肢の値**：メンバーの `id`、「担当なし」は空文字です。「不明なメンバー」の値は元の `assigneeId` にしたので、選んだまま保存すると元の値を送ります（E-2）。\n- **追加で 404 が返ったとき**：仕様に書かれていないので、「保存に失敗しました。」の扱い（P-2）にしました。\n- **「今日」**：一覧の表示は、データを取得するたびに今日の日付を取り直します。入力の検査は「保存」を押した時点の日付で行います。\n- **成功の判定**：応答のステータスは仕様どおりに厳密に見ます。取得と変更は 200、追加は 201、削除は 204 だけを成功とします。\n- **仕様にないが足したもの**：\n  - メニューの矢印キーでの移動。\n  - ダイアログを開いたときのフォーカスの移動と、閉じたあとに元のボタンへ戻すこと。\n  - 入力エラーのとき、最初のエラーの入力欄にフォーカスを移すこと。\n\n## 注意点\n- **開発時の取得回数**：`npm run dev` では、ひな形の `main.tsx` にある `StrictMode` のため、開いたときの `GET` が 2 回ずつ送られます。古いほうの応答は捨てるので、表示には影響しません。本番ビルドでは 1 回です。\n- **偽のタイマーを使うテスト**：お知らせが 3 秒で消えることのテストは偽の `setTimeout` を使います。Testing Library はグローバルの `jest` があるときしか偽のタイマーを進めないので、そのテストの中だけ `jest` を `vi` につないでいます（`tests/notices.test.tsx`）。",
+  "ttft_ms": 1044,
+  "type": "result",
+  "duration_ms": 943735,
+  "uuid": "a4153969-e6da-4a4f-863c-6f68ee6d7fc3",
+  "ttft_stream_ms": 600,
+  "time_to_request_ms": 38,
+  "first_content_frame_ms": 600,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
