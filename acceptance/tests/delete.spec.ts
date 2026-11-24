@@ -119,7 +119,7 @@ test.describe('削除', () => {
       await expect(dialog).toBeVisible()
       await expectDisabled(dialog.getByRole('button', { name: '削除する', exact: true }), false)
       await expectDisabled(dialog.getByRole('button', { name: 'キャンセル', exact: true }), false)
-      await expect(ui.item(page, '牛乳を買う')).toHaveCount(1)
+      await expect(ui.outside.item(page, '牛乳を買う')).toHaveCount(1)
       await confirm(dialog)
       await expect(dialog).toHaveCount(0)
       await expectOrder(page, ['パンを買う'])

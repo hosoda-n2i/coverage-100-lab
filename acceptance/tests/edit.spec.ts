@@ -287,7 +287,7 @@ test.describe('保存中・保存の失敗・閉じる（編集）', () => {
       for (const label of FIELDS) await expectDisabled(ui.field(dialog, label), false)
       await expectDisabled(dialog.getByRole('button', { name: '保存', exact: true }), false)
       await expectDisabled(dialog.getByRole('button', { name: 'キャンセル', exact: true }), false)
-      await expect(ui.item(page, '編集するタスク')).toHaveCount(1)
+      await expect(ui.outside.item(page, '編集するタスク')).toHaveCount(1)
     })
   }
 

@@ -415,7 +415,7 @@ test.describe('保存中と保存の失敗（追加）', () => {
       for (const label of FIELDS) await expectDisabled(ui.field(dialog, label), false)
       await expectDisabled(dialog.getByRole('button', { name: '保存', exact: true }), false)
       await expectDisabled(dialog.getByRole('button', { name: 'キャンセル', exact: true }), false)
-      await expect(ui.items(page)).toHaveCount(0)
+      await expect(ui.outside.items(page)).toHaveCount(0)
     })
   }
 

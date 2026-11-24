@@ -171,6 +171,32 @@ export const ui = {
   /** Error notices outside dialogs carry the message; dialogs have their own alerts. */
   notice: (page: Page, text: string) => page.getByRole('alert').filter({ hasText: text }),
   status: (page: Page) => page.getByRole('status'),
+  /**
+   * Elements outside a dialog, for use while the dialog is open. The spec does not forbid hiding
+   * the outside from assistive technology (aria-hidden) while a modal is open, so these also find
+   * elements hidden that way. Elements that are not visible on the screen are still left out,
+   * as with the locators above.
+   */
+  outside: {
+    addButton: (page: Page) =>
+      page.getByRole('button', { name: 'タスクを追加', exact: true, includeHidden: true }).filter({ visible: true }),
+    keyword: (page: Page) =>
+      page.getByRole('textbox', { name: 'キーワード', exact: true, includeHidden: true }).filter({ visible: true }),
+    items: (page: Page) =>
+      page
+        .getByRole('list', { name: 'タスク一覧', exact: true, includeHidden: true })
+        .getByRole('listitem', { includeHidden: true })
+        .filter({ visible: true }),
+    item: (page: Page, title: string) =>
+      ui.outside.items(page).filter({ has: page.getByText(title, { exact: true }) }),
+    itemButton: (page: Page, title: string, name: string) =>
+      ui.outside
+        .item(page, title)
+        .getByRole('button', { name, exact: true, includeHidden: true })
+        .filter({ visible: true }),
+    menuButton: (page: Page, title: string) => ui.outside.itemButton(page, title, `${title} のメニュー`),
+    menu: (page: Page) => page.getByRole('menu', { includeHidden: true }).filter({ visible: true }),
+  },
 }
 
 /** Body text as the user sees it, whitespace collapsed. */
@@ -321,15 +347,18 @@ export async function expectOutsideInert(page: Page, log: ApiLog, taskTitle: str
       // Blocked: the expected outcome.
     }
   }
-  await tryClick(ui.item(page, taskTitle).getByRole('button', { name: '着手する', exact: true }))
-  await tryClick(ui.menuButton(page, taskTitle))
-  await tryClick(ui.addButton(page))
-  await tryClick(ui.keyword(page))
+  // The outside may also be hidden from assistive technology (aria-hidden), so look it up with
+  // ui.outside: a target that is not found would look "blocked".
+  const keyword = ui.outside.keyword(page)
+  await tryClick(ui.outside.itemButton(page, taskTitle, '着手する'))
+  await tryClick(ui.outside.menuButton(page, taskTitle))
+  await tryClick(ui.outside.addButton(page))
+  await tryClick(keyword)
   // Whatever has focus now receives the keys. It must not be the keyword input.
   await page.keyboard.type('zz')
   expect(log.mutations().length).toBe(mutationsBefore)
-  await expect(page.getByRole('menu')).toHaveCount(0)
-  expect(await ui.keyword(page).evaluate((el) => (el as HTMLInputElement).value)).toBe('')
+  await expect(ui.outside.menu(page)).toHaveCount(0)
+  expect(await keyword.evaluate((el) => (el as HTMLInputElement).value)).toBe('')
 
   // Keyboard: Tab never reaches a focusable element outside the dialog.
   for (let i = 0; i < 15; i += 1) {
