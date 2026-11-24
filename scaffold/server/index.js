@@ -200,6 +200,8 @@ export function createApiHandler(options = {}) {
   const seed = options.tasks && options.members ? null : createSeedData(now())
   let tasks = structuredClone(options.tasks ?? seed.tasks)
   const members = structuredClone(options.members ?? seed.members)
+  // Deleted tasks by id, kept so that they can be restored.
+  const deleted = new Map()
   let nextId = tasks.reduce((max, t) => (/^\d+$/.test(t.id) ? Math.max(max, Number(t.id)) : max), 0) + 1
 
   function findTask(id) {
@@ -242,8 +244,19 @@ export function createApiHandler(options = {}) {
   }
 
   function deleteTask(id) {
-    findTask(id)
+    deleted.set(id, findTask(id))
     tasks = tasks.filter((t) => t.id !== id)
+  }
+
+  // Puts a deleted task back as it was. GET keeps returning tasks oldest first.
+  function restoreTask(id) {
+    const task = deleted.get(id)
+    if (!task) throw new HttpError(404, 'deleted task not found')
+    deleted.delete(id)
+    const at = tasks.findIndex((t) => Date.parse(t.createdAt) > Date.parse(task.createdAt))
+    if (at === -1) tasks.push(task)
+    else tasks.splice(at, 0, task)
+    return task
   }
 
   async function route(req, res, pathname) {
@@ -268,6 +281,11 @@ export function createApiHandler(options = {}) {
         deleteTask(id)
         return sendEmpty(res, 204)
       }
+      throw new HttpError(405, 'method not allowed')
+    }
+    const restore = /^\/api\/tasks\/([^/]+)\/restore$/.exec(pathname)
+    if (restore) {
+      if (method === 'POST') return sendJson(res, 200, restoreTask(decodeURIComponent(restore[1])))
       throw new HttpError(405, 'method not allowed')
     }
     throw new HttpError(404, 'not found')
