@@ -26,6 +26,15 @@ VM `cov-lab-m-<実行 ID>` の中で依存のインストール、ビルド、�
 
 ミューテーションテストの 1 回あたりの制限時間は、`STRYKER_TIMEOUT_MS=600000 harness/measure.sh c1-01` のように変えられる。
 
+## 判定
+
+```sh
+harness/judge.sh c1-01 1          # 1 回目の判定
+harness/judge.sh c1-01 2          # 2 回目の判定
+```
+
+VM `cov-lab-j-<実行 ID>-<回>` に仕様書、`src/`、`tests/` だけを入れて `prompts/judge.md` を渡し、テスト名と中身が合わないテストと、モックだけを確かめているテストを挙げさせる。結果は `runs/<実行 ID>/judge/<回>.json` に置き、複数回の結果を突き合わせた集計を `runs/<実行 ID>/judge/summary.json` に置く。
+
 ## 結果の一覧
 
 ```sh

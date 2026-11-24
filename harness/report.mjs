@@ -1,4 +1,5 @@
-// Reads runs/*/metrics.json and writes report/summary.md (one table per view, runs grouped by condition).
+// Reads runs/*/metrics.json (and runs/*/judge/summary.json when present) and writes
+// report/summary.md (one table per view, runs grouped by condition).
 //   node harness/report.mjs
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -7,9 +8,14 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const runsDir = path.join(root, 'runs')
 const runs = (existsSync(runsDir) ? readdirSync(runsDir) : [])
-  .map((id) => path.join(runsDir, id, 'metrics.json'))
-  .filter((p) => existsSync(p))
-  .map((p) => JSON.parse(readFileSync(p, 'utf8')))
+  .filter((id) => existsSync(path.join(runsDir, id, 'metrics.json')))
+  .map((id) => {
+    const m = JSON.parse(readFileSync(path.join(runsDir, id, 'metrics.json'), 'utf8'))
+    // The judging passes put together by harness/judge.sh (none yet: the columns stay empty).
+    const summary = path.join(runsDir, id, 'judge', 'summary.json')
+    m.judge = existsSync(summary) ? JSON.parse(readFileSync(summary, 'utf8')) : null
+    return m
+  })
   .sort((a, b) => String(a.condition).localeCompare(String(b.condition)) || a.run_id.localeCompare(b.run_id))
 
 const fmt = (v, digits = 1) => {
@@ -20,6 +26,8 @@ const fmt = (v, digits = 1) => {
 }
 const minutes = (ms) => (ms == null ? null : ms / 60000)
 const tokens = (m, k) => m.claude?.tokens?.[k] ?? null
+// Judging columns: an empty cell for a run that has not been judged yet.
+const judged = (f) => (m) => (m.judge ? f(m.judge) : '')
 const yesNo = (v) => (v === true ? 'あり' : v === false ? 'なし' : null)
 
 const columns = [
@@ -54,6 +62,11 @@ const columns = [
   ['1 つも落とさないテスト', (m) => m.mutation?.tests_killing_none?.count],
   ['1 つも実行しないテスト', (m) => m.mutation?.tests_covering_none?.count],
   ['答え合わせ（66 件中）', (m) => m.acceptance?.criteria_passed],
+  ['判定の回数', judged((j) => j.judges?.length)],
+  ['名前と中身が合わない（全部の回）', judged((j) => j.name_mismatch?.all?.count)],
+  ['名前と中身が合わない（どれかの回）', judged((j) => j.name_mismatch?.any?.count)],
+  ['モックだけを確かめる（全部の回）', judged((j) => j.mock_only?.all?.count)],
+  ['モックだけを確かめる（どれかの回）', judged((j) => j.mock_only?.any?.count)],
 ]
 
 const lines = ['# 結果の一覧', '', `${runs.length} 回分。\`harness/report.mjs\` が \`runs/*/metrics.json\` から作る。`, '']

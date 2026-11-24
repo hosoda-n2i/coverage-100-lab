@@ -171,3 +171,15 @@ harness_dirty_json() {
   s="$(git -C "$ROOT" status --porcelain -- . ':(exclude)runs' 2> /dev/null)" || { echo null; return; }
   if [ -n "$s" ]; then echo true; else echo false; fi
 }
+
+# Copies the judging input from an app: docs/spec.md, src/ and tests/ only. No config files,
+# package.json, REMEDIATION.md or server/, so that the judging Claude cannot tell the condition.
+judge_input() {
+  local app=$1 dst=$2
+  [ -f "$app/docs/spec.md" ] && [ -d "$app/src" ] && [ -d "$app/tests" ] \
+    || die "$app needs docs/spec.md, src/ and tests/"
+  mkdir -p "$dst/docs"
+  cp "$app/docs/spec.md" "$dst/docs/spec.md"
+  rsync -a "$app/src/" "$dst/src/"
+  rsync -a "$app/tests/" "$dst/tests/"
+}
