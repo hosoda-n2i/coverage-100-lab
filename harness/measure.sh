@@ -23,6 +23,9 @@ raw="$run_dir/raw/measure"
 timings="$raw/mac-timings.txt"
 mark() { echo "$1 $2 $(date +%s)" >> "$timings"; }
 keep_mac_awake
+# The scripts and tests in use (recorded in metrics.json).
+harness_commit="$(harness_commit_json)"
+harness_dirty="$(harness_dirty_json)"
 
 if [ "$ONLY_ACCEPTANCE" = 1 ]; then
   # No VM and no sbx command at all: reuse the build output of the previous measurement.
@@ -97,5 +100,19 @@ else
 fi
 mark acceptance end
 
-node "$ROOT/harness/lib/metrics.mjs" "$run_dir" > "$run_dir/metrics.json"
+node "$ROOT/harness/lib/metrics.mjs" "$run_dir" > "$run_dir/metrics.json.new"
+if [ "$ONLY_ACCEPTANCE" = 1 ]; then
+  # Only the acceptance tests were measured now: keep the commit of the earlier measurement.
+  prev_commit="$(jq -c '.harness_commit' "$run_dir/metrics.json" 2> /dev/null || echo null)"
+  prev_dirty="$(jq -c '.harness_dirty' "$run_dir/metrics.json" 2> /dev/null || echo null)"
+  jq --argjson c "$harness_commit" --argjson d "$harness_dirty" \
+    --argjson pc "${prev_commit:-null}" --argjson pd "${prev_dirty:-null}" \
+    '.harness_commit = $pc | .harness_dirty = $pd
+     | .acceptance.measured_with_commit = $c | .acceptance.measured_with_dirty = $d' \
+    "$run_dir/metrics.json.new" > "$run_dir/metrics.json"
+else
+  jq --argjson c "$harness_commit" --argjson d "$harness_dirty" \
+    '.harness_commit = $c | .harness_dirty = $d' "$run_dir/metrics.json.new" > "$run_dir/metrics.json"
+fi
+rm -f "$run_dir/metrics.json.new"
 log "done: $run_dir/metrics.json"

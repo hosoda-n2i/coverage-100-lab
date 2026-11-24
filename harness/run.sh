@@ -33,6 +33,9 @@ cleanup() {
 }
 trap cleanup EXIT
 keep_mac_awake
+# The scripts and tests in use, recorded in run.json (taken now: the run takes hours).
+harness_commit="$(harness_commit_json)"
+harness_dirty="$(harness_dirty_json)"
 
 # ---- 1. Input -------------------------------------------------------------------------------
 mkdir -p "$work/app" "$work/out"
@@ -150,13 +153,15 @@ jq -n \
   --argjson started_epoch "$started_epoch" --argjson finished_epoch "$finished_epoch" \
   --argjson exit_code "$exit_code" --argjson timed_out "$timed_out" --argjson removed_fields "$removed" \
   --argjson skills_dir_entries "$skills_entries" --argjson app_symlinks "$app_symlinks" \
+  --argjson harness_commit "$harness_commit" --argjson harness_dirty "$harness_dirty" \
   '{run_id: $run_id, condition: $condition, base_run_id: (if $base_run_id == "" then null else $base_run_id end),
     model: $model, effort: $effort, prompt: $prompt, time_limit_sec: $time_limit_sec, vm: $vm,
     started_at: $started_at, finished_at: $finished_at,
     wall_sec: (if $started_epoch != null and $finished_epoch != null then $finished_epoch - $started_epoch else null end),
     claude_exit_code: $exit_code, timed_out: $timed_out, skills_dir_entries: $skills_dir_entries,
     app_symlink_count: ($app_symlinks | length), app_symlinks: $app_symlinks,
-    removed_fields_from_claude_json: $removed_fields}' \
+    removed_fields_from_claude_json: $removed_fields,
+    harness_commit: $harness_commit, harness_dirty: $harness_dirty}' \
   > "$out/run.json"
 log "done: $out"
 

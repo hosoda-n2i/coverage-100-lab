@@ -156,3 +156,18 @@ claude_run_status() {
     *) echo 3 ;;
   esac
 }
+
+# The commit of the scripts and tests in use, as a JSON string (null when git cannot tell).
+harness_commit_json() {
+  local c
+  c="$(git -C "$ROOT" rev-parse HEAD 2> /dev/null || true)"
+  if [[ "$c" =~ ^[0-9a-f]{40,64}$ ]]; then printf '"%s"\n' "$c"; else echo null; fi
+}
+
+# true when the repository has uncommitted changes (untracked files included) outside runs/,
+# false when it has none, null when git cannot tell.
+harness_dirty_json() {
+  local s
+  s="$(git -C "$ROOT" status --porcelain -- . ':(exclude)runs' 2> /dev/null)" || { echo null; return; }
+  if [ -n "$s" ]; then echo true; else echo false; fi
+}
