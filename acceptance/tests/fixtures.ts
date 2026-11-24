@@ -151,12 +151,59 @@ export async function holdApi(page: Page, m: Matcher, times = 1): Promise<Hold> 
   return { arrived, release: () => outcome(null), releaseWith: (f) => outcome(f) }
 }
 
+export interface HeldResponse extends Hold {
+  /** Resolves when the held response has been handed to the page. */
+  done: Promise<void>
+}
+
+/**
+ * Holds the response to the next matching request. Unlike holdApi, the request reaches the server
+ * when it arrives (so a GET returns the data of that moment); only the response is delayed.
+ * Register it before the request is sent, and after any earlier matching request has arrived.
+ */
+export async function holdResponse(page: Page, m: Matcher): Promise<HeldResponse> {
+  let left = 1
+  let arrive!: () => void
+  const arrived = new Promise<void>((r) => (arrive = r))
+  let outcome!: (f: Failure | null) => void
+  const released = new Promise<Failure | null>((r) => (outcome = r))
+  let finish!: () => void
+  const done = new Promise<void>((r) => (finish = r))
+  await page.route(apiUrl, async (route) => {
+    if (!matches(route, m) || left <= 0) return route.fallback()
+    left -= 1
+    const response = await route.fetch()
+    arrive()
+    const failure = await released
+    if (failure === null) await route.fulfill({ response })
+    else if (failure === 'abort') await route.abort('failed')
+    else await route.fulfill({ status: failure, contentType: 'application/json', body: '{"message":"error"}' })
+    finish()
+  })
+  return { arrived, done, release: () => outcome(null), releaseWith: (f) => outcome(f) }
+}
+
 // ---- Screen helpers ----------------------------------------------------------------------
+export const BULK_BUTTONS = [
+  '選択したタスクを未着手にする',
+  '選択したタスクを進行中にする',
+  '選択したタスクを完了にする',
+  '選択したタスクを削除',
+] as const
+export type BulkButton = (typeof BULK_BUTTONS)[number]
+
 export const ui = {
   heading: (page: Page) => page.getByRole('heading', { level: 1, name: 'タスク管理', exact: true }),
   addButton: (page: Page) => page.getByRole('button', { name: 'タスクを追加', exact: true }),
   statusFilter: (page: Page) => page.getByRole('combobox', { name: '状態', exact: true }),
   keyword: (page: Page) => page.getByRole('textbox', { name: 'キーワード', exact: true }),
+  sort: (page: Page) => page.getByRole('combobox', { name: '並び順', exact: true }),
+  selectAll: (page: Page) => page.getByRole('checkbox', { name: '表示中をすべて選択', exact: true }),
+  checkbox: (page: Page, title: string) =>
+    ui.item(page, title).getByRole('checkbox', { name: `${title} を選択`, exact: true }),
+  selectedCount: (page: Page, n: number) => page.getByText(`${n} 件を選択中`, { exact: true }),
+  bulk: (page: Page, name: BulkButton) => page.getByRole('button', { name, exact: true }),
+  bulkDeleteDialog: (page: Page) => page.getByRole('alertdialog', { name: '選択したタスクを削除', exact: true }),
   list: (page: Page) => page.getByRole('list', { name: 'タスク一覧', exact: true }),
   items: (page: Page) => ui.list(page).getByRole('listitem'),
   item: (page: Page, title: string) =>
@@ -237,6 +284,24 @@ export async function expectOrder(page: Page, titles: string[]) {
 
 export async function chooseStatus(page: Page, label: 'すべて' | '未着手' | '進行中' | '完了') {
   await ui.statusFilter(page).selectOption({ label })
+}
+
+export async function chooseSort(page: Page, label: '期限の早い順' | '作成の新しい順' | 'タイトル順') {
+  await ui.sort(page).selectOption({ label })
+}
+
+/** The `checked` property (an indeterminate checkbox is not checked). */
+export async function isChecked(checkbox: Locator): Promise<boolean> {
+  return checkbox.evaluate((el) => (el as HTMLInputElement).checked)
+}
+
+export async function expectChecked(checkbox: Locator, checked: boolean) {
+  await expect.poll(() => isChecked(checkbox)).toBe(checked)
+}
+
+/** Query parameters of the page URL. */
+export function urlParams(page: Page): URLSearchParams {
+  return new URL(page.url()).searchParams
 }
 
 export async function openMenu(page: Page, title: string) {

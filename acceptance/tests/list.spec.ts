@@ -11,6 +11,9 @@ import {
   ui,
 } from './fixtures'
 
+// Any of the four notes about the due date (L-7, L-8, L-14, L-15).
+const DUE_NOTE = /^(期限切れ|今日まで|あと \d+ 日|\d+ 日超過)$/
+
 test.describe('一覧の表示', () => {
   test('L-5 期限の早い順に並べ、期限のないタスクを最後に置く。同じ期限どうしは作成日時の新しい順', async ({
     page,
@@ -121,24 +124,24 @@ test.describe('一覧の表示', () => {
     await expect(ui.item(page, 'ローカルの今日').getByText('期限切れ', { exact: true })).toHaveCount(0)
   })
 
-  test('L-9 完了のタスク、期限が明日以降のタスク、期限のないタスクには、期限の注意を表示しない', async ({
+  test('L-9 完了のタスク、期限のないタスク、期限が 8 日後以降のタスクには、期限の注意をどれも表示しない', async ({
     page,
     setup,
   }) => {
-    const titles = ['完了・昨日', '完了・今日', '明日', '来年', '期限のないタスク']
+    const titles = ['完了・昨日', '完了・今日', '完了・明日', '8日後', '来年', '期限のないタスク']
     await setup({
       tasks: [
         task({ title: '完了・昨日', status: 'done', dueDate: YESTERDAY }),
         task({ title: '完了・今日', status: 'done', dueDate: TODAY }),
-        task({ title: '明日', status: 'todo', dueDate: TOMORROW }),
+        task({ title: '完了・明日', status: 'done', dueDate: TOMORROW }),
+        task({ title: '8日後', status: 'todo', dueDate: '2027-03-18' }),
         task({ title: '来年', status: 'doing', dueDate: '2028-01-01' }),
         task({ title: '期限のないタスク', status: 'todo', dueDate: null }),
       ],
     })
     await expect(ui.items(page)).toHaveCount(titles.length)
     for (const title of titles) {
-      await expect(ui.item(page, title).getByText('期限切れ', { exact: true })).toHaveCount(0)
-      await expect(ui.item(page, title).getByText('今日まで', { exact: true })).toHaveCount(0)
+      await expect(ui.item(page, title).getByText(DUE_NOTE)).toHaveCount(0)
     }
   })
 
@@ -161,5 +164,73 @@ test.describe('一覧の表示', () => {
   test('L-13 assigneeId がメンバーの一覧にない値なら「担当 不明なメンバー」を表示する', async ({ page, setup }) => {
     await setup({ members: MEMBERS, tasks: [task({ title: '不明', assigneeId: 'm404' })] })
     await expect(ui.item(page, '不明').getByText('担当 不明なメンバー', { exact: true })).toBeVisible()
+  })
+
+  test('L-14 完了でなく、期限が明日から 7 日後までなら「あと {n} 日」を表示する', async ({ page, setup }) => {
+    await setup({
+      tasks: [
+        task({ title: '明日', status: 'todo', dueDate: TOMORROW }),
+        task({ title: '3日後', status: 'doing', dueDate: '2027-03-13' }),
+        task({ title: '7日後', status: 'todo', dueDate: '2027-03-17' }),
+      ],
+    })
+    await expect(ui.item(page, '明日').getByText('あと 1 日', { exact: true })).toBeVisible()
+    await expect(ui.item(page, '3日後').getByText('あと 3 日', { exact: true })).toBeVisible()
+    await expect(ui.item(page, '7日後').getByText('あと 7 日', { exact: true })).toBeVisible()
+    for (const title of ['明日', '3日後', '7日後']) {
+      await expect(ui.item(page, title).getByText(DUE_NOTE)).toHaveCount(1)
+    }
+  })
+
+  test('L-14 日数は月と年をまたいで暦の日数で数える', async ({ page, setup }) => {
+    await setup({
+      time: new Date('2027-12-28T12:00:00+09:00'),
+      tasks: [task({ title: '年をまたぐ', dueDate: '2028-01-03' }), task({ title: '月末', dueDate: '2027-12-31' })],
+    })
+    await expect(ui.item(page, '年をまたぐ').getByText('あと 6 日', { exact: true })).toBeVisible()
+    await expect(ui.item(page, '月末').getByText('あと 3 日', { exact: true })).toBeVisible()
+  })
+
+  test('L-14 うるう年の 2 月をまたぐ日数', async ({ page, setup }) => {
+    await setup({
+      time: new Date('2028-02-27T12:00:00+09:00'),
+      tasks: [task({ title: '3月1日', dueDate: '2028-03-01' })],
+    })
+    await expect(ui.item(page, '3月1日').getByText('あと 3 日', { exact: true })).toBeVisible()
+  })
+
+  test('L-14 「今日」はブラウザのローカルの日付（UTC ではまだ前日の時刻）', async ({ page, setup }) => {
+    await setup({ time: SPLIT_DATE_TIME, tasks: [task({ title: 'ローカルの明日', dueDate: TOMORROW })] })
+    await expect(ui.item(page, 'ローカルの明日').getByText('あと 1 日', { exact: true })).toBeVisible()
+  })
+
+  test('L-15 完了でなく、期限が今日より前なら「期限切れ」に加えて「{n} 日超過」を別の要素で表示する', async ({
+    page,
+    setup,
+  }) => {
+    await setup({
+      tasks: [
+        task({ title: '昨日', status: 'todo', dueDate: YESTERDAY }),
+        task({ title: '2月27日', status: 'doing', dueDate: '2027-02-27' }),
+        task({ title: '昨年の大晦日', status: 'todo', dueDate: '2026-12-31' }),
+        task({ title: '1年前', status: 'todo', dueDate: '2026-03-10' }),
+      ],
+    })
+    const expected: [string, string][] = [
+      ['昨日', '1 日超過'],
+      ['2月27日', '11 日超過'],
+      ['昨年の大晦日', '69 日超過'],
+      ['1年前', '365 日超過'],
+    ]
+    for (const [title, note] of expected) {
+      await expect(ui.item(page, title).getByText('期限切れ', { exact: true })).toBeVisible()
+      await expect(ui.item(page, title).getByText(note, { exact: true })).toBeVisible()
+      await expect(ui.item(page, title).getByText(DUE_NOTE)).toHaveCount(2)
+    }
+  })
+
+  test('L-15 「今日」はブラウザのローカルの日付（UTC ではまだ前日の時刻）', async ({ page, setup }) => {
+    await setup({ time: SPLIT_DATE_TIME, tasks: [task({ title: 'ローカルの昨日', dueDate: YESTERDAY })] })
+    await expect(ui.item(page, 'ローカルの昨日').getByText('1 日超過', { exact: true })).toBeVisible()
   })
 })

@@ -33,7 +33,7 @@ test.describe('削除', () => {
     const dialog = await openDelete(page, '牛乳を買う')
     await expect(page.getByRole('alertdialog')).toHaveCount(1)
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(dialog.getByText('「牛乳を買う」を削除します。この操作は取り消せません。', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('「牛乳を買う」を削除します。', { exact: true })).toBeVisible()
     await expect(dialog.getByRole('button', { name: '削除する', exact: true })).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'キャンセル', exact: true })).toBeVisible()
   })

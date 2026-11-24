@@ -1,4 +1,5 @@
 import {
+  chooseSort,
   chooseStatus,
   expect,
   expectOrder,
@@ -94,14 +95,16 @@ test.describe('読み込み', () => {
     expect(log.count('GET', '/api/members')).toBe(membersBefore + 1)
   })
 
-  test('L-3 エラーの表示になる前の絞り込みの指定を、再読み込みのあとも保つ', async ({ page, setup, serverApi }) => {
+  test('L-3 エラーの表示になる前の絞り込みと並び順の指定を、再読み込みのあとも保つ', async ({ page, setup, serverApi }) => {
     await setup({
       tasks: [
         task({ id: 'a', title: 'Report A', status: 'doing' }),
         task({ id: 'b', title: 'Report B', status: 'todo' }),
         task({ id: 'c', title: 'Memo C', status: 'doing' }),
+        task({ id: 'd', title: 'Report D', status: 'todo' }),
       ],
     })
+    await chooseSort(page, 'タイトル順')
     await chooseStatus(page, '進行中')
     await ui.keyword(page).fill('report')
     await expectOrder(page, ['Report A'])
@@ -111,12 +114,14 @@ test.describe('読み込み', () => {
     await ui.item(page, 'Report A').getByRole('button', { name: '完了にする', exact: true }).click()
     await expect(page.getByRole('button', { name: '再読み込み', exact: true })).toBeVisible()
     await serverApi.patch('b', { status: 'doing' })
+    await serverApi.patch('d', { status: 'doing' })
     await page.getByRole('button', { name: '再読み込み', exact: true }).click()
     await expect(ui.list(page)).toBeVisible()
     expect(await selectedLabel(ui.statusFilter(page))).toBe('進行中')
+    expect(await selectedLabel(ui.sort(page))).toBe('タイトル順')
     await expect(ui.keyword(page)).toHaveValue('report')
-    await expectOrder(page, ['Report B'])
-    await expect(ui.count(page, 1)).toBeVisible()
+    await expectOrder(page, ['Report B', 'Report D'])
+    await expect(ui.count(page, 2)).toBeVisible()
   })
 
   test('L-4 タスクが 0 件なら「タスクはまだありません。」と「0 件」を表示し、一覧を表示しない', async ({

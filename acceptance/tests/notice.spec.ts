@@ -28,7 +28,10 @@ test.describe('お知らせ', () => {
     await expect(page.getByText('タスクを追加しました。')).toHaveCount(0)
   })
 
-  test('N-1 3 秒たつ前に次の成功のメッセージが出たら置き換え、そこから 3 秒後に消す', async ({ page, setup }) => {
+  test('N-1 消す前に次の成功のメッセージが出たら置き換え、そこから、置き換えたメッセージの秒数のあとに消す（削除は 5 秒）', async ({
+    page,
+    setup,
+  }) => {
     await setup({ clock: 'install', time: T0, tasks: [task({ id: 'a', title: '消すタスク' })] })
     await page.clock.pauseAt(new Date(T0.getTime() + PAUSE_AFTER))
     await add(page, '一件目')
@@ -41,9 +44,26 @@ test.describe('お知らせ', () => {
     await expect(ui.status(page)).toHaveCount(1)
     await expect(ui.status(page)).toContainText('タスクを削除しました。')
     await expect(page.getByText('タスクを追加しました。')).toHaveCount(0)
-    await page.clock.runFor(2000)
+    await page.clock.runFor(4900)
     await expect(ui.status(page)).toContainText('タスクを削除しました。')
-    await page.clock.runFor(1100)
+    await page.clock.runFor(200)
+    await expect(ui.status(page)).toHaveCount(0)
+  })
+
+  test('N-1 削除のメッセージを、追加のメッセージに置き換えたら、そこから 3 秒後に消す', async ({ page, setup }) => {
+    await setup({ clock: 'install', time: T0, tasks: [task({ id: 'a', title: '消すタスク' })] })
+    await page.clock.pauseAt(new Date(T0.getTime() + PAUSE_AFTER))
+    await ui.menuButton(page, '消すタスク').click()
+    await page.getByRole('menuitem', { name: '削除', exact: true }).click()
+    await ui.deleteDialog(page).getByRole('button', { name: '削除する', exact: true }).click()
+    await expect(ui.status(page)).toContainText('タスクを削除しました。')
+    await page.clock.runFor(1000)
+    await add(page, '二件目')
+    await expect(ui.status(page)).toHaveCount(1)
+    await expect(ui.status(page)).toContainText('タスクを追加しました。')
+    await page.clock.runFor(2900)
+    await expect(ui.status(page)).toContainText('タスクを追加しました。')
+    await page.clock.runFor(200)
     await expect(ui.status(page)).toHaveCount(0)
   })
 

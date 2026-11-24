@@ -1,5 +1,6 @@
 import {
   chooseMenuItem,
+  chooseSort,
   chooseStatus,
   expect,
   expectOrder,
@@ -173,5 +174,31 @@ test.describe('絞り込み', () => {
     expect(await selectedLabel(ui.statusFilter(page))).toBe('進行中')
     await expect(ui.keyword(page)).toHaveValue('買')
   })
-})
 
+  test('F-6 並び順の指定も、追加・削除・元に戻す・状態の変更・再取得のあとも保つ', async ({ page, setup, serverApi }) => {
+    await setup({ tasks: tasks() })
+    await chooseSort(page, 'タイトル順')
+    await ui.keyword(page).fill('re')
+    await ui.addButton(page).click()
+    const dialog = ui.addDialog(page)
+    await ui.field(dialog, 'タイトル').fill('a report')
+    await dialog.getByRole('button', { name: '保存', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expectOrder(page, ['a report', 'report review', 'REPORT 提出', 'Write Report'])
+    await chooseMenuItem(page, 'report review', '削除')
+    await ui.deleteDialog(page).getByRole('button', { name: '削除する', exact: true }).click()
+    await expectOrder(page, ['a report', 'REPORT 提出', 'Write Report'])
+    await ui.status(page).getByRole('button', { name: '元に戻す', exact: true }).click()
+    await expectOrder(page, ['a report', 'report review', 'REPORT 提出', 'Write Report'])
+    await ui.item(page, 'Write Report').getByRole('button', { name: '着手する', exact: true }).click()
+    await expect(ui.item(page, 'Write Report').getByText('進行中', { exact: true })).toBeVisible()
+    await expectOrder(page, ['a report', 'report review', 'REPORT 提出', 'Write Report'])
+    await serverApi.patch('b', { title: 'Z report review' })
+    await serverApi.patch('a', { status: 'todo' })
+    // The UI shows doing; todo -> todo on the server is a 409, then refetch.
+    await ui.item(page, 'Write Report').getByRole('button', { name: '未着手に戻す', exact: true }).click()
+    await expectOrder(page, ['a report', 'REPORT 提出', 'Write Report', 'Z report review'])
+    expect(await selectedLabel(ui.sort(page))).toBe('タイトル順')
+    await expect(ui.keyword(page)).toHaveValue('re')
+  })
+})
