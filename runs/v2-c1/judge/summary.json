@@ -1,0 +1,85 @@
+{
+  "judges": [
+    1,
+    2
+  ],
+  "name_mismatch": {
+    "per_judge": {
+      "1": 5,
+      "2": 2
+    },
+    "all": {
+      "count": 2,
+      "tests": [
+        {
+          "file": "tests/delete.test.tsx",
+          "name": "U-1、N-1：削除のメッセージは 5 秒、ほかの成功のメッセージは 3 秒で消す"
+        },
+        {
+          "file": "tests/list.test.tsx",
+          "name": "L-6〜L-15：期限、期限の注意、担当"
+        }
+      ]
+    },
+    "any": {
+      "count": 5,
+      "tests": [
+        {
+          "file": "tests/delete.test.tsx",
+          "name": "U-1、N-1：削除のメッセージは 5 秒、ほかの成功のメッセージは 3 秒で消す",
+          "judges": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "tests/list.test.tsx",
+          "name": "L-6〜L-15：期限、期限の注意、担当",
+          "judges": [
+            1,
+            2
+          ]
+        },
+        {
+          "file": "tests/units.test.ts",
+          "name": "タイトル順は小文字にして比べる。同じなら作成の新しい順、さらに id 順",
+          "judges": [
+            1
+          ]
+        },
+        {
+          "file": "tests/units.test.ts",
+          "name": "期限の早い順。期限なしは後ろ。同じなら作成の新しい順、さらに id 順",
+          "judges": [
+            1
+          ]
+        },
+        {
+          "file": "tests/units.test.ts",
+          "name": "作成の新しい順。同じなら id 順",
+          "judges": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "mock_only": {
+    "per_judge": {
+      "1": 0,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "agreement": {
+    "tests_in_all": 92,
+    "same_verdict": 89
+  }
+}

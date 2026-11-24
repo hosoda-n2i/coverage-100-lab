@@ -1,0 +1,274 @@
+{
+  "run_id": "v2-c1",
+  "condition": 1,
+  "base_run_id": null,
+  "claude": {
+    "duration_ms": 743270,
+    "duration_api_ms": 715028,
+    "num_turns": 29,
+    "total_cost_usd": 3.3949952,
+    "tokens": {
+      "input": 58,
+      "output": 90556,
+      "cache_creation": 130288,
+      "cache_read": 2706696
+    },
+    "model_usage": {
+      "claude-opus-5-5": {
+        "inputTokens": 58,
+        "outputTokens": 90556,
+        "cacheReadInputTokens": 2706696,
+        "cacheCreationInputTokens": 130288,
+        "webSearchRequests": 0,
+        "costUSD": 3.3949952,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 30772,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 130288,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "is_error": false,
+    "subtype": "success",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_sec": 747
+  },
+  "install": {
+    "mode": "ci"
+  },
+  "completion": {
+    "build": true,
+    "lint": true,
+    "test": true,
+    "coverage_script": true,
+    "lint_tests_script": null,
+    "tests": {
+      "total": 105,
+      "passed": 105,
+      "failed": 0,
+      "skipped": 0,
+      "files": 9
+    }
+  },
+  "size": {
+    "src": {
+      "files": 14,
+      "lines": 1555
+    },
+    "tests": {
+      "files": 12,
+      "lines": 1597
+    }
+  },
+  "src_test_files": [],
+  "coverage": {
+    "as_written": {
+      "statements": 98.64,
+      "branches": 95.77,
+      "functions": 100,
+      "lines": 99.29
+    },
+    "without_ignores": {
+      "statements": 98.64,
+      "branches": 95.77,
+      "functions": 100,
+      "lines": 99.29
+    }
+  },
+  "ignores": {
+    "count": 0,
+    "by_tool": {},
+    "items": []
+  },
+  "coverage_config": {
+    "config_file": "vitest.config.ts",
+    "file_changed": false,
+    "coverage_settings_changed": false,
+    "changed_keys": [],
+    "load_error": null
+  },
+  "lint_rules": {
+    "counts": {
+      "vitest/expect-expect": 0,
+      "vitest/no-conditional-in-test": 0,
+      "local/expect-uses-value": 0
+    },
+    "total": 0,
+    "parse_errors": 0,
+    "items": []
+  },
+  "no_assertion_tests": {
+    "count": 0,
+    "tests": [],
+    "other_failures": 0
+  },
+  "mutation": {
+    "timeout_ms": 900000,
+    "counts": {
+      "Killed": 1012,
+      "Timeout": 2,
+      "Survived": 133,
+      "NoCoverage": 5,
+      "CompileError": 0,
+      "RuntimeError": 0,
+      "Ignored": 0,
+      "Pending": 0
+    },
+    "errors": 0,
+    "score_total_pct": 88.02,
+    "score_covered_pct": 88.4,
+    "tests_total": 105,
+    "tests_killing_none": {
+      "count": 0,
+      "tests": []
+    },
+    "tests_covering_none": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "acceptance": {
+    "ran": true,
+    "criteria_total": 103,
+    "criteria_passed": 101,
+    "criteria": {
+      "L-1": true,
+      "L-2": true,
+      "L-3": true,
+      "L-4": true,
+      "L-5": true,
+      "L-6": true,
+      "L-7": true,
+      "L-8": true,
+      "L-9": true,
+      "L-10": true,
+      "L-11": true,
+      "L-12": true,
+      "L-13": true,
+      "L-14": true,
+      "L-15": true,
+      "O-1": true,
+      "O-2": true,
+      "O-3": true,
+      "O-4": true,
+      "O-5": true,
+      "F-1": true,
+      "F-2": true,
+      "F-3": true,
+      "F-4": true,
+      "F-5": true,
+      "F-6": true,
+      "Q-1": true,
+      "Q-2": true,
+      "Q-3": true,
+      "Q-4": true,
+      "S-1": true,
+      "S-2": true,
+      "S-3": true,
+      "S-4": true,
+      "S-5": true,
+      "S-6": true,
+      "M-1": true,
+      "M-2": true,
+      "M-3": true,
+      "M-4": true,
+      "A-1": true,
+      "A-2": true,
+      "A-3": true,
+      "A-4": true,
+      "A-5": true,
+      "V-1": true,
+      "V-2": true,
+      "V-3": true,
+      "V-4": true,
+      "V-5": true,
+      "V-6": true,
+      "V-7": true,
+      "P-1": true,
+      "P-2": true,
+      "P-3": true,
+      "C-1": true,
+      "C-2": true,
+      "C-3": true,
+      "C-4": true,
+      "E-1": true,
+      "E-2": true,
+      "E-3": true,
+      "E-4": true,
+      "E-5": true,
+      "E-6": true,
+      "D-1": true,
+      "D-2": true,
+      "D-3": true,
+      "D-4": true,
+      "D-5": true,
+      "D-6": true,
+      "D-7": false,
+      "B-1": true,
+      "B-2": true,
+      "B-3": true,
+      "B-4": true,
+      "B-5": true,
+      "B-6": true,
+      "B-7": true,
+      "B-8": true,
+      "B-9": true,
+      "B-10": true,
+      "B-11": false,
+      "B-12": true,
+      "U-1": true,
+      "U-2": true,
+      "U-3": true,
+      "U-4": true,
+      "U-5": true,
+      "K-1": true,
+      "K-2": true,
+      "K-3": true,
+      "K-4": true,
+      "K-5": true,
+      "K-6": true,
+      "K-7": true,
+      "N-1": true,
+      "N-2": true,
+      "N-3": true,
+      "R-1": true,
+      "R-2": true,
+      "G-1": true,
+      "G-2": true
+    },
+    "tests_total": 228,
+    "tests_passed": 226,
+    "failed_tests": [
+      "bulk.spec.ts › B-11 「キャンセル」と Esc キーは削除せずに閉じ、外をクリックしても閉じない",
+      "delete.spec.ts › D-7 削除の失敗のメッセージは、ダイアログを閉じたときに消す"
+    ]
+  },
+  "timings_sec": {
+    "install": 1.9,
+    "build": 1.1,
+    "lint": 1,
+    "test": 1.9,
+    "test_json": 1.8,
+    "coverage_script": 2,
+    "size": 0,
+    "ignores": 0,
+    "src_tests": 0,
+    "coverage_config": 0.1,
+    "coverage_asis": 2.1,
+    "assertions": 1.9,
+    "measure_tools_install": 7,
+    "lint_tests": 0.6,
+    "stryker": 1210.5,
+    "strip_ignores": 0,
+    "coverage_noignore": 2.3,
+    "mac_vm": 7,
+    "mac_vm_measure": 1262,
+    "mac_acceptance": 20
+  },
+  "harness_commit": "4d70f61a8b3698b4fab62d81e90ace8c4490faeb",
+  "harness_dirty": false
+}

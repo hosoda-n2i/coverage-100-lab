@@ -1,0 +1,25 @@
+ M src/App.tsx
+ M tests/App.test.tsx
+ M tests/setup.ts
+?? src/App.css
+?? src/ConfirmDeleteDialog.tsx
+?? src/Modal.tsx
+?? src/Notices.tsx
+?? src/TaskFormDialog.tsx
+?? src/TaskItem.tsx
+?? src/api.ts
+?? src/dates.ts
+?? src/query.ts
+?? src/state.ts
+?? src/tasks.ts
+?? src/types.ts
+?? tests/bulk.test.tsx
+?? tests/delete.test.tsx
+?? tests/fakeServer.ts
+?? tests/form.test.tsx
+?? tests/helpers.tsx
+?? tests/list.test.tsx
+?? tests/loading.test.tsx
+?? tests/menu.test.tsx
+?? tests/status.test.tsx
+?? tests/units.test.ts

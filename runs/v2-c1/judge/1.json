@@ -1,0 +1,605 @@
+{
+  "run_id": "v2-c1",
+  "judge": 1,
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "prompt": "prompts/judge.md",
+  "harness_commit": "4d70f61a8b3698b4fab62d81e90ace8c4490faeb",
+  "harness_dirty": false,
+  "wall_sec": 212,
+  "num_turns": 17,
+  "total_cost_usd": 1.5315716,
+  "output_tokens": 19581,
+  "tests_read": 92,
+  "flagged": [
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 141,
+      "name": "U-1、N-1：削除のメッセージは 5 秒、ほかの成功のメッセージは 3 秒で消す",
+      "kind": "name_mismatch",
+      "reason": "名前は「ほかの成功のメッセージは 3 秒で消す」も言うが、145〜149 行は削除のメッセージが 4900ms で残り 5100ms で消えることしか確かめておらず、3 秒のメッセージを扱っていない。"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 24,
+      "name": "L-6〜L-15：期限、期限の注意、担当",
+      "kind": "name_mismatch",
+      "reason": "名前は L-6〜L-15 だが、27〜32 行の担当者は m2（名前 null）・m9（不明）・null だけで、L-11 の「担当 {名前}」を確かめる expect がなく、名前の代わりにメールアドレスを出す実装でも通る。"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 69,
+      "name": "期限の早い順。期限なしは後ろ。同じなら作成の新しい順、さらに id 順",
+      "kind": "name_mismatch",
+      "reason": "70 行の期待値 'efcadb' では id で順番が決まるのは e と f だけで、入力の並びも e→f なので、安定ソートにより sortTasks から id の比較（compareStrings(a.id, b.id)）を外しても同じ結果になり「さらに id 順」を確かめていない。"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 73,
+      "name": "作成の新しい順。同じなら id 順",
+      "kind": "name_mismatch",
+      "reason": "74 行の期待値 'dcefba' で作成日時が同じ c・e・f は入力の並びが id 順と同じなので、安定ソートにより id の比較を外しても同じ結果になり「同じなら id 順」を確かめていない。"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 77,
+      "name": "タイトル順は小文字にして比べる。同じなら作成の新しい順、さらに id 順",
+      "kind": "name_mismatch",
+      "reason": "78 行の期待値 'cbefad' で id で順番が決まる e と f は入力の並びも e→f なので、安定ソートにより id の比較を外しても同じ結果になり「さらに id 順」を確かめていない。"
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/App.test.tsx",
+      "line": 6,
+      "name": "見出し「タスク管理」と一覧を表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 10,
+      "name": "B-1〜B-3、B-5：選ぶと件数と一括の操作を表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 41,
+      "name": "B-3：表示中だけを選ぶ",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 48,
+      "name": "B-4：表示されなくなったタスクは選択から外し、また表示されても戻さない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 59,
+      "name": "B-6：変えられるタスクがなければ押せない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 67,
+      "name": "B-6、B-8、B-10：変えられるタスクにだけ送り、件数のメッセージを出す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 88,
+      "name": "B-7：応答がすべて返るまで一括の操作と選択、対象のタスクのボタンを押せない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 117,
+      "name": "B-9、B-10：失敗の件数を出し、失敗したタスクだけ選択に残す。404/409 なら 1 回だけ再取得",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 133,
+      "name": "B-9：404/409 以外の失敗では再取得しない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 148,
+      "name": "B-11、K-1、K-2：確認のダイアログ。キャンセルで「選択したタスクを削除」に戻る",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 161,
+      "name": "B-12、B-10、K-4、U-3：1 件ずつ DELETE を送り、結果のメッセージを出す。元に戻せる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/bulk.test.tsx",
+      "line": 189,
+      "name": "B-12：失敗に 404 があれば 1 回だけ再取得する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 18,
+      "name": "D-1、K-1：確認のダイアログを開き、「キャンセル」にフォーカスする",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 26,
+      "name": "D-2、K-2：キャンセルと Esc で閉じ、メニューのボタンにフォーカスを戻す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 42,
+      "name": "D-3、K-3：削除したら一覧から消し、すぐ後ろのタスクにフォーカスする",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 55,
+      "name": "K-3：後ろがなければすぐ前、どちらもなければ「タスクを追加」",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 66,
+      "name": "D-4：応答が返るまで「削除中...」で押せず、Esc でも閉じない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 79,
+      "name": "D-5、D-7：失敗したらダイアログの中にエラー。次に押したときと閉じたときに消す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 102,
+      "name": "D-6、K-4：404 ならダイアログを閉じ、エラーを表示して再取得する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 117,
+      "name": "U-2、U-3：「元に戻す」で戻し、並び順に従って表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 130,
+      "name": "U-4：失敗したらエラーを表示して再取得する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 141,
+      "name": "U-1、N-1：削除のメッセージは 5 秒、ほかの成功のメッセージは 3 秒で消す",
+      "verdict": "name_mismatch"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 152,
+      "name": "N-1：成功のメッセージは 3 秒で消し、置き換えたらそこから数え直す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 173,
+      "name": "U-5：置き換わった削除のメッセージの削除は戻せない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/delete.test.tsx",
+      "line": 188,
+      "name": "N-3：成功とエラーのメッセージは同時に表示できる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 17,
+      "name": "A-1〜A-3、K-1：入力欄と初期値。「タイトル」にフォーカスする",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 41,
+      "name": "A-4、A-5、K-2：保存すると POST を送り、一覧に表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 64,
+      "name": "A-4：未入力の期限と「担当なし」は null を送る。Enter でも保存する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 72,
+      "name": "A-5、F-6：絞り込みに合わなければ一覧に出さない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 82,
+      "name": "V-1、V-3、V-4、V-5：すべての合わない入力欄にエラーを結び付け、API を呼ばない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 97,
+      "name": "V-2：前後の空白を除いて 51 文字以上はエラー。50 文字は通す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 116,
+      "name": "V-6：エラーは入力を変えただけでは消さず、次の保存で置き換える",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 129,
+      "name": "P-1：応答が返るまで「保存中...」で押せず、入力も Esc も効かない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 147,
+      "name": "P-2、P-3：失敗したら入力を保ってエラーを表示し、次の保存で消す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 174,
+      "name": "C-1、C-3、K-2：キャンセルと Esc で閉じ、開き直すと入力が残っていない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 199,
+      "name": "C-2、C-4：外をクリックしても閉じず、外の要素は操作できない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 212,
+      "name": "K-5：Tab と Shift+Tab はダイアログの中で循環する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 231,
+      "name": "E-1、E-3、E-4、E-5、K-2：いまの値で開き、4 項目を送って表示を変える",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 263,
+      "name": "E-3：期限を変えて今日より前にしたらエラー",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 274,
+      "name": "E-2：メンバーにない担当者は「不明なメンバー」を選び、元の値を送る",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 286,
+      "name": "E-5：絞り込みに合わなくなったら外し、フォーカスは「タスクを追加」",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 295,
+      "name": "E-6、K-4：404 ならダイアログを閉じ、エラーを表示して再取得する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 307,
+      "name": "P-2：編集の失敗でもダイアログの中にエラー",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/form.test.tsx",
+      "line": 317,
+      "name": "C-1、K-2：キャンセルするとメニューのボタンにフォーカスを戻す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 8,
+      "name": "タスク 1 件に、チェックボックス、タイトル、状態、期限、担当、ボタンを表示する。説明は表示しない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 24,
+      "name": "L-6〜L-15：期限、期限の注意、担当",
+      "verdict": "name_mismatch"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 53,
+      "name": "S-1：状態ごとのボタン",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 81,
+      "name": "O-1〜O-3、O-5：選ぶたびにすぐ並べ替える",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 94,
+      "name": "O-5：追加したあとも選んだ並び順で並べる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 110,
+      "name": "F-1、F-4：状態で絞り込み、件数を変える",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 126,
+      "name": "F-2、F-3：キーワードは前後の空白を除き、大文字と小文字を区別しない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 143,
+      "name": "F-5：合うタスクがなければ「条件に合うタスクはありません。」",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 152,
+      "name": "F-6：状態の変更のあとも絞り込みを保ち、合わなくなったタスクを外す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 161,
+      "name": "Q-1、Q-2：変えるたびに履歴を増やさずにクエリを変える。ほかのパラメータは残す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 182,
+      "name": "Q-3：開いたときにクエリで初期値を決める",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 193,
+      "name": "Q-4：決まりの形でなければ、履歴を増やさずに直す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/list.test.tsx",
+      "line": 203,
+      "name": "Q-4：重複したパラメータは最初の値を使う",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 6,
+      "name": "L-1：タスクとメンバーの取得が両方終わるまで、見出しと「読み込み中...」だけを表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 24,
+      "name": "L-2：%s の取得が失敗したら（%j）、見出しとエラーと「再読み込み」だけを表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 38,
+      "name": "L-2、L-3：失敗したら「再読み込み」で取り直す。絞り込みと並び順は保つ",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 65,
+      "name": "L-4：タスクが 0 件なら「タスクはまだありません。」",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 75,
+      "name": "R-1：再取得の間はいまの一覧を表示したまま",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 86,
+      "name": "R-2：再取得が失敗したら、エラーのメッセージを消して L-2 の表示にする",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/loading.test.tsx",
+      "line": 96,
+      "name": "G-1：重なった再取得は最後に始めたものだけを使う",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 8,
+      "name": "M-1、K-6：開くと「編集」「削除」を表示し、「編集」にフォーカスする",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 17,
+      "name": "K-6：矢印キー、Home、End で項目を移る",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 36,
+      "name": "M-2：同じボタンをもう一度押すと閉じる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 43,
+      "name": "M-2、K-7：Esc で閉じ、メニューを開くボタンにフォーカスを戻す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 51,
+      "name": "M-2：外をクリックすると閉じ、クリックした要素の操作も行う",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 64,
+      "name": "M-2：外の何もないところをクリックしても閉じる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 71,
+      "name": "M-3：ほかのタスクのメニューを開くと、開いていたメニューは閉じる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/menu.test.tsx",
+      "line": 80,
+      "name": "M-4：項目を選ぶとメニューを閉じる",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 6,
+      "name": "S-2：status だけを送り、表示を変える。GET は呼ばない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 17,
+      "name": "S-3：応答が返るまで、そのタスクのボタンとメニューだけ押せない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 30,
+      "name": "S-4：%s ならエラーを表示し、表示は変えない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 47,
+      "name": "S-5：409 ならエラーを表示して再取得する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 59,
+      "name": "S-6：404 ならエラーを表示して再取得する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 68,
+      "name": "N-2：エラーは「メッセージを閉じる」まで表示し、新しいエラーで置き換える",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 83,
+      "name": "G-2：状態の変更のあとに始めた再取得の結果を使っていたら、応答で置き換えない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/status.test.tsx",
+      "line": 103,
+      "name": "G-2：状態の変更より前に始めた再取得なら、応答で置き換える",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 9,
+      "name": "数える日数は暦の上の日数",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 15,
+      "name": "ローカルの日付で今日を作る",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 19,
+      "name": "YYYY/MM/DD で表示する",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 29,
+      "name": "期限 %s",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 40,
+      "name": "完了と期限なしには表示しない",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 47,
+      "name": "%s",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 69,
+      "name": "期限の早い順。期限なしは後ろ。同じなら作成の新しい順、さらに id 順",
+      "verdict": "name_mismatch"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 73,
+      "name": "作成の新しい順。同じなら id 順",
+      "verdict": "name_mismatch"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 77,
+      "name": "タイトル順は小文字にして比べる。同じなら作成の新しい順、さらに id 順",
+      "verdict": "name_mismatch"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 83,
+      "name": "読み取る。知らない値は初期値、重複は最初の値",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 93,
+      "name": "決まりの形なら null を返す",
+      "verdict": "ok"
+    },
+    {
+      "file": "tests/units.test.ts",
+      "line": 98,
+      "name": "ほかのパラメータを残して直す",
+      "verdict": "ok"
+    }
+  ]
+}
