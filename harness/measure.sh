@@ -1,5 +1,3 @@
-# Without leading zeros, so that it is a JSON number in the Stryker config ("007" is not).
-[ -z "$STRYKER_TIMEOUT_MS" ] || STRYKER_TIMEOUT_MS="$(printf '%s' "$STRYKER_TIMEOUT_MS" | sed 's/^0*\([0-9]\)/\1/')"
 #!/usr/bin/env bash
 # Measures runs/<run-id>/app in a fresh VM and writes runs/<run-id>/metrics.json.
 # The acceptance tests run on the Mac (Chromium cannot start in the VM; see harness/README.md).
