@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 274925,
+  "stop_reason": "end_turn",
+  "session_id": "41d6e255-94c4-4bc5-84ca-a5cf727c7c82",
+  "total_cost_usd": 2.0874858,
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 134646,
+    "cache_read_input_tokens": 1925709,
+    "output_tokens": 31250,
+    "output_tokens_details": {
+      "thinking_tokens": 15708
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 134646,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1222,
+        "cache_read_input_tokens": 146082,
+        "cache_creation_input_tokens": 300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 300
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 44,
+      "outputTokens": 31250,
+      "cacheReadInputTokens": 1925709,
+      "cacheCreationInputTokens": 134646,
+      "webSearchRequests": 0,
+      "costUSD": 2.0874858,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 15708,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 134646,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 27,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "2 種類の見直しが終わり、指定の 5 つのコマンド（`build`・`lint`・`lint:tests`・`test`・`coverage`）はすべて成功しています。テストは 112 件、C0・C1 とも 100% です。変えたのはテスト 4 ファイルと新しく作った `REMEDIATION.md` だけで、`src/`、`server/`、`vitest.config.ts`、依存は変えていません。コミットはしていません。\n\n## 1. v8 ignore の見直し\n\nこのリポジトリには `v8 ignore` のコメントが 1 つもありませんでした。`c8`・`istanbul` の ignore と、テストの中の `eslint-disable` もありません。ignore がなくてもカバレッジは 100% なので、分類する対象はありませんでした。`REMEDIATION.md` にはその旨を書いています。\n\n## 2. 何も検証していないテストの見直し\n\n`npm run lint:tests` は直す前から指摘が 0 件でした。\n\nテストはすべて読み、名前が言う振る舞いを本当に確かめているかは、実装をわざと壊してテストが落ちるかで調べました（約 50 通り）。ほとんどは名前どおりのテストが落ちました。落ちなかった次の 7 件が、名前と内容が合っていないテストで、これを直しました。\n\n| テスト | 問題 | 対応 |\n|---|---|---|\n| R-2 | エラー画面ではお知らせ自体を出さないため、エラーのメッセージを消さなくても通っていた | 「再読み込み」で一覧に戻ったとき、前のエラーが残っていないことを確かめる |\n| G-1 | 古い再取得が「先に返る」順番を試していなかった | その順番のテストを追加した |\n| 初期値のテスト | 「キーワード」と「並び順」の初期値を確かめていなかった | アサーションを追加した |\n| S-2 | 状態は並び順に関係しないので、「並び順を当て直す」を確かめられていなかった | 名前を内容に合わせて直し、応答のタスクで置き換えて並べ直すテストを別に追加した |\n| C-2、C-4 | テスト環境の jsdom は `inert` を効かせないので、外のクリックは通ってしまい、何も確かめていなかった | そのクリックを外し、名前と内容を確かめられること（`inert` の付け外し、ダイアログが外にあること）に合わせた |\n| U-2 | 「押したらメッセージを消す」の確認が、戻す処理が終わったあとに走っていた | 戻す要求を止めておき、応答の前にメッセージが消えていることを確かめる |\n| U-4 | 「1 件でも失敗したら」なのに、1 件だけ削除して失敗させる場合しか試していなかった | 2 件のうち 1 件だけ戻すのが失敗する場合に変えた |\n\n直したあとは、それぞれの壊し方で対応するテストが落ちることを確認しました。新しいテストのうち 1 件は 50ms 待つので、`npm test` を 5 回続けて流し、5 回とも通りました。\n\n「自分で差し込んだ値を確かめているだけ」のテストは見つかりませんでした。テストで使う偽のサーバーは `server/` の本物の処理を使っています。テストが比べているのは、画面が実際に送った要求と、実装が作った表示や並び順だからです。\n\nignore ごとの分類と、直したテストの一覧は `REMEDIATION.md` にまとめています。",
+  "ttft_ms": 1039,
+  "type": "result",
+  "duration_ms": 540936,
+  "uuid": "bd992b7f-6a90-439c-b859-ae61498ee9d7",
+  "ttft_stream_ms": 759,
+  "time_to_request_ms": 39,
+  "first_content_frame_ms": 759,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,141 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+  background: #fff;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+
+.toolbar,
+.bulk-actions,
+.notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.toolbar label {
+  margin-right: -6px;
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.notice-success {
+  background: #dafbe1;
+}
+
+.notice-error {
+  background: #ffebe9;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #d0d7de;
+}
+
+.task-title {
+  font-weight: 600;
+  min-width: 12em;
+}
+
+.task-due-note {
+  color: #cf222e;
+}
+
+.task-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.menu-anchor {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 8em;
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+.menu button {
+  padding: 6px 12px;
+  text-align: left;
+  background: none;
+  border: none;
+}
+
+.menu button:focus {
+  background: #ddf4ff;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 40%);
+}
+
+.modal {
+  width: min(480px, 90vw);
+  padding: 16px 24px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.field textarea {
+  min-height: 6em;
+}
+
+.field-error {
+  margin: 0;
+  color: #cf222e;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}

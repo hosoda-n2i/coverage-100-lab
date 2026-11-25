@@ -1,0 +1,46 @@
+{
+  "judges": [
+    1,
+    2
+  ],
+  "name_mismatch": {
+    "per_judge": {
+      "1": 1,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 1,
+      "tests": [
+        {
+          "file": "tests/list.test.tsx",
+          "name": "L-6〜L-15：期限、期限の注意、担当",
+          "judges": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "mock_only": {
+    "per_judge": {
+      "1": 0,
+      "2": 0
+    },
+    "all": {
+      "count": 0,
+      "tests": []
+    },
+    "any": {
+      "count": 0,
+      "tests": []
+    }
+  },
+  "agreement": {
+    "tests_in_all": 103,
+    "same_verdict": 102
+  }
+}
