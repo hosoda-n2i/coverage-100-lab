@@ -30,7 +30,17 @@ const fmt = (v, digits = 1) => {
   return String(v)
 }
 const minutes = (ms) => (ms == null ? null : ms / 60000)
-const tokens = (m, k) => m.claude?.tokens?.[k] ?? null
+// The result record of a session that ended after background work covers only its last turn
+// (pilot-c4: duration_ms 2402, num_turns 1). Time comes from the wall clock of the run, and tokens from
+// the per-model totals, which cover the whole session. Turns are left empty when the record is partial.
+const MODEL_KEYS = { input: 'inputTokens', output: 'outputTokens', cache_creation: 'cacheCreationInputTokens', cache_read: 'cacheReadInputTokens' }
+const modelTotal = (m, k) => {
+  const usage = Object.values(m.claude?.model_usage ?? {})
+  return usage.length ? usage.reduce((sum, u) => sum + (u[MODEL_KEYS[k]] ?? 0), 0) : null
+}
+const tokens = (m, k) => modelTotal(m, k) ?? m.claude?.tokens?.[k] ?? null
+const runMinutes = (m) => (m.claude?.wall_sec != null ? m.claude.wall_sec / 60 : minutes(m.claude?.duration_ms))
+const partialRecord = (m) => modelTotal(m, 'output') != null && modelTotal(m, 'output') !== m.claude?.tokens?.output
 // Judging columns: an empty cell for a run that has not been judged yet.
 const judged = (f) => (m) => (m.judge ? f(m.judge) : '')
 const yesNo = (v) => (v === true ? 'あり' : v === false ? 'なし' : null)
@@ -39,8 +49,8 @@ const columns = [
   ['条件', (m) => m.condition],
   ['実行 ID', (m) => m.run_id],
   ['題材の版', (m) => m.subject_version],
-  ['所要時間（分）', (m) => minutes(m.claude?.duration_ms)],
-  ['ターン数', (m) => m.claude?.num_turns],
+  ['所要時間（分）', (m) => runMinutes(m)],
+  ['ターン数', (m) => (partialRecord(m) ? null : m.claude?.num_turns)],
   ['入力トークン', (m) => tokens(m, 'input')],
   ['出力トークン', (m) => tokens(m, 'output')],
   ['キャッシュ作成', (m) => tokens(m, 'cache_creation')],
