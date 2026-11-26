@@ -89,6 +89,17 @@ VM には、Docker Sandboxes が用意する次のものが入ります。どの
 
 各実行の `run.json` と `metrics.json` にある `harness_commit` は、このリポジトリを今の場所に移す前の履歴のコミットです。今の履歴のどのコミットに当たるかは `harness/commit-map.txt` に書いてあります（左が移す前、右が今）。
 
+## スライドの数字との対応
+
+この実験をまとめたスライドの言葉と数字は、各実行の `metrics.json`（`runs/<実行 ID>/` の直下）の次の値に当たります。
+
+- 小さい題材は第 1 版（`pilot-c1`〜`pilot-c4`）、大きい題材は第 2 版（`v2-c1`〜`v2-c4`）
+- ミューテーションスコアは `mutation.score_total_pct`。`report/summary.md` では「検出率・全体」の列
+- 未検出のミュータントの数は、`mutation.counts` の `Survived` と `NoCoverage` の合計
+- 等価ミュータント（変えても動きが変わらないミュータント）の数は、条件 4 の実行の `mutator_accepted.count`。条件 4 の Claude が等価と判定したもので、理由は `mutator_accepted.entries` にある
+- 検証漏れのミュータント（動きが変わるのに未検出のミュータント）の数は、未検出の数から、同じ題材の等価ミュータントの数を引いた値
+- 時間は `claude.wall_sec`（秒）、料金は `claude.total_cost_usd`（ドル）
+
 ## このあと
 
 この実験で効いた対策を、仕様から始めるテスト先行の開発手順に組み込み、組み込む前と比べます。
